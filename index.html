@@ -405,8 +405,8 @@ function lead(a,img,ai){
   const day={};for(const p of a)if(p.d)day[day9(p)]=(day[day9(p)]||0)+1;
   const F=Math.max(1,...a.map(p=>faces[p.id]||0)),D=Math.max(1,...Object.values(day));
   const none=!a.some(p=>faces[p.id]);
-  // 사람이 많을수록, 그다음 예쁠수록. 즐겨찾기는 비슷할 때만 거든다
-  const pt=p=>p.id===img?99:none?(p.id===ai?3:(look[p.id]||0)+.2*(day[day9(p)]||0)/D+(p.fav?.15:0)):(faces[p.id]?1+Math.min(faces[p.id],6)/Math.min(F,6):0)+.9*(look[p.id]??.35)+(p.fav?.15:0)+(p.id===ai?.2:0)+.1*(day[day9(p)]||0)/D;
+  // 즐겨찾기 중에서 먼저, 그 안에서는 사람이 많고 예쁠수록
+  const pt=p=>p.id===img?99:none?(p.id===ai?3:(look[p.id]||0)+.2*(day[day9(p)]||0)/D+(p.fav?5:0)):(faces[p.id]?1+Math.min(faces[p.id],6)/Math.min(F,6):0)+.9*(look[p.id]??.35)+(p.fav?5:0)+(p.id===ai?.2:0)+.1*(day[day9(p)]||0)/D;
   const top=a.reduce((x,y)=>pt(y)>pt(x)?y:x);
   return [top,...a.filter(p=>p!==top)];
 }
@@ -587,6 +587,7 @@ const LET=(()=>{
       }
     }
     if(S.n==='curl'){for(const q of out)if(q.v&&q.p[0][0]===q.p[1][0]&&q.p[0][0]>66&&Math.abs(q.p[1][1]-q.p[0][1])>45){const [x,y]=q.p[0];g+=`<path fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" d="M${x} ${f(y)}c0-15 17-15 17-3 0 9-10 9-10 2"/>`;break}}
+    if(S.n!=='curl'&&S.n!=='air')g=`<g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${g}</g>`;
     if(S.n==='cut')return{w,g:`<g transform="rotate(${[-4,3,-2,5,-3,2][i%6]} 50 50) translate(0 ${[0,3,-2][i%3]})">${g}</g>`};
     return{w:w*sx,g:S.n==='spike'?`<g transform="rotate(${((i*5)%4-1.5)*3.2} 50 50)">${g}</g>`:g};
   };
@@ -1036,7 +1037,7 @@ $('view').addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.del
 $('close').onclick=()=>$('view').close();$('view').onclose=()=>{stop();film=false;draw();if(turned){turned=false;keepFaces();up9();if(notes.sig)tx('n',s=>s.put(notes.sig,'sig'));count()}};
 $('view').onkeydown=e=>{if(e.target.id==='mvS')return;const k={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(k){e.preventDefault();stop();go(k)}};
 $('play').onclick=()=>{show([1,2,3,4,5,6,7,8,9,10,11,12,0].flatMap(m=>of(m)),0);film=true;start()};
-$('cover').onclick=()=>{stop();const p=list[at],t=topicOf(p);p.fav=p.fav?0:Date.now();p.cover=false;
+$('cover').onclick=()=>{stop();const p=list[at],t=topicOf(p);p.fav=p.fav?0:Date.now();p.cover=false;memo9.clear();
   if(t?.img){delete t.img;keep(p.m)}save(p);paint();face()};
 $('mvS').append(mk('option',{value:'',textContent:'달 고르기',disabled:true}),...[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>mk('option',{value:m,textContent:m+'월'})));
 $('mvS').onfocus=stop;$('mvS').onchange=()=>{stop();const p=list[at],v=+$('mvS').value;if(!v)return;if(notes['v'+p.m]===p.id)setRep(p.m,null);p.m=v;p.ok=1;memo9.clear();save(p);paint()};
@@ -1259,7 +1260,7 @@ const down9={save:async({filename,data})=>{
   if(matchMedia('(pointer:coarse)').matches&&!/zip$/.test(filename)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e?.name==='AbortError')throw{code:'declined'}}
   const a=mk('a',{href:URL.createObjectURL(f),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }};
-const VER='v12311032';
+const VER='v12311104';
 if(window.SOLO)(async()=>{try{const t=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='(v\d+)'/)?.[1];if(v&&v>VER&&!busy&&!location.search.includes(v))location.replace(location.pathname+'?'+v)}catch(e){}})();
 if(window.SOLO){$('keep').textContent=$('keep').dataset.solo;navigator.storage?.persist?.().catch(()=>{})}
 (async()=>{try{dl=window.SOLO?down9:await window.claude?.use('downloads');if(dl)$('getAll').hidden=$('mixGet').hidden=false;face()}catch(e){}state9({d:!!dl})})();
@@ -1336,9 +1337,9 @@ const beast=(id,leap)=>{const v=$(id),[, ,w,h]=v.getAttribute('viewBox').split('
 const sheets9=()=>[[0,0],...[1,2,3,4,5,6,7,8,9,10,11,12].flatMap(m=>{const n=ph.filter(p=>p.m===m).length;return n>PAGE9+1?[[m,0],[m,1]]:n?[[m,0]]:[]}),[13,0]];
 // 카드에 넣을 사진 순서: 사람이 나온 것 > 즐겨찾기 > 아직 안 나온 날 > 사람 수 > 예쁜 정도. 거의 같은 사진은 다른 게 있으면 넣지 않는다
 function choose(m,n){
-  const S=notes.sig||{},left=ph.filter(p=>p.m===m),got=[];
+  const S=notes.sig||{},top=of(m)[0],left=ph.filter(p=>p.m===m&&p!==top),got=top?[top]:[]; // 화면의 대표 사진과 같은 사진을 맨 앞에
   while(left.length&&got.length<n){
-    const v=p=>[got.some(g=>S[g.id]&&S[p.id]&&alike(g,p,S))?0:1,faces[p.id]?1:0,p.fav?1:0,got.some(g=>day9(g)===day9(p))?0:1,faces[p.id]||0,look[p.id]||0];
+    const v=p=>[got.some(g=>S[g.id]&&S[p.id]&&alike(g,p,S))?0:1,p.fav?1:0,faces[p.id]?1:0,got.some(g=>day9(g)===day9(p))?0:1,faces[p.id]||0,look[p.id]||0];
     let b=left[0],bv=v(b);for(const p of left){const q=v(p),i=q.findIndex((x,k)=>x!==bv[k]);if(i>=0&&q[i]>bv[i]){b=p;bv=q}}
     if(!bv[0]&&got.length>3)break;got.push(b);left.splice(left.indexOf(b),1);
   }
@@ -1363,12 +1364,14 @@ const PLAN9={
   middle:(l,W,H)=>{const h=H*(.4+Math.random()*.14),y=(H-h)*(.4+Math.random()*.2),k=Math.ceil((l.length-1)/2);return split(l.slice(k+1),0,y+h,W,H-y-h,split(l.slice(1,k+1),0,0,W,y,[[l[0],0,y,W,h]]))}
 };
 async function fill9(x,list,X,Y,W,H){
-  const im=await Promise.all(list.map(p=>pic(src(p)))),G=10,n=im.length,key=list.map(p=>p.id).join()+Math.round(H);let got=memo9.get(key); // 미리 본 배치 그대로 저장한다
+  const rank=list.map(p=>of(p.m)[0]===p?2:p.fav?1:0),best=Math.max(...rank),bigs=rank.map((v,i)=>v===best?i:-1).filter(i=>i>=0).slice(0,3); // 큰 자리에 놓을 후보
+  const im=await Promise.all(list.map(p=>pic(src(p)))),G=10,n=im.length,key=list.map((p,i)=>p.id+rank[i]).join()+Math.round(H);let got=memo9.get(key); // 미리 본 배치 그대로 저장한다
   if(!got){let low=1e9;
     for(const [name,plan] of Object.entries(PLAN9)){if(name==='even'?n>3&&last9.length&&last9.includes(name):n<4||last9.includes(name))continue;
       for(let k=0;k<260;k++){
-        const h=Math.floor(Math.random()*Math.min(3,n)),c=plan([im[h],...shuffle(im.filter((_,i)=>i!==h))],W+G,H+G),avg=(name==='even'?W*H:W*H-c[0][3]*c[0][4])/(name==='even'?n:n-1);let bad=0;
+        const h=best?bigs[Math.floor(Math.random()*bigs.length)]:Math.floor(Math.random()*Math.min(3,n)),c=plan([im[h],...shuffle(im.filter((_,i)=>i!==h))],W+G,H+G),avg=(name==='even'?W*H:W*H-c[0][3]*c[0][4])/(name==='even'?n:n-1);let bad=0;
         c.forEach(([i,,,w,h],k)=>{const q=Math.log(w/h*i.naturalHeight/i.naturalWidth);bad+=q*q*(k||name==='even'?1:1.6)+((k||name==='even')&&(w*h<avg*.55||w*h>avg*1.9)?.5:0)});
+        const A=c.map(([i,,,w,h])=>[rank[im.indexOf(i)],w*h]);for(const [a,u] of A)for(const [b,v] of A)if(a>b&&u<v)bad+=.3*Math.min(1,v/u-1)*(a-b);
         if(bad<low){low=bad;got=[name,c.map(([i,...q])=>[im.indexOf(i),...q])]}
       }}
     memo9.set(key,got)}
@@ -1382,7 +1385,7 @@ async function card(m,part=0){
     const L=await logoPic(),lw=620,lh=lw*L.naturalHeight/L.naturalWidth;x.drawImage(L,230,210,lw,lh);
     const g=14,w=(920-g*2)/3,y0=250+lh+50,h=Math.min(w,(1640-y0-g*3)/4);
     for(let i=0;i<12;i++){const a=of(i+1),X=80+i%3*(w+g),Y=y0+Math.floor(i/3)*(h+g);
-      if(a.length){put9(x,await pic(src(choose(i+1,1)[0])),X,Y,w,h,24);x.fillStyle='#0004';x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}else{x.fillStyle=C[i];x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}
+      if(a.length){put9(x,await pic(src(a[0])),X,Y,w,h,24);x.fillStyle='#0004';x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}else{x.fillStyle=C[i];x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}
       await word(x,String(i+1),6,63,a.length?'#fff1d6':'#45202f',X+20,Y+16,w-40)}
     return c;
   }
@@ -1392,7 +1395,7 @@ async function card(m,part=0){
   const pool=choose(m,PAGE9*2),two=pool.length>PAGE9+1;if(part&&!two)throw 0; // 비슷한 사진을 빼고 나면 한 장으로 충분한 달
   const T=part?[]:(notes['t'+m]||[]).filter(t=>t.title).slice(0,3);let y=130;
   const use=two?pool.filter((_,i)=>i%2===part):pool; // 두 장이면 잘 나온 사진을 번갈아 나눈다
-  x.fillStyle=CREAM;x.font='800 80px "Gothic A1",sans-serif';x.fillText(m+'월',72,y+66);y+=96;
+  await word(x,m+'월',6,84,'#fff1d6',68,y-22,936);y+=100; // 달력 번호와 같은 글씨
   if(!part&&notes[m])y+=await word(x,notes[m],m*3+8,56,null,72,y,936)+22;else y+=14;
   const TT=notes['t'+m]||[],bottom=1716-(T.length?T.length*56+20:0);
   await fill9(x,use,72,y,936,bottom-y);y=bottom+24;
@@ -1400,17 +1403,17 @@ async function card(m,part=0){
   return c;
 }
 // GIF 장면 순서: [자리, 보여 주는 시간, 화면 전체가 바뀌는지]. 멈춘 동안에도 양은 달린다. 미리보기도 똑같이 쓴다
-const reel=n=>{const [hold,mv,ms]=PSPD[ps9],out=[];for(let k=0;k<n;k++){const last=k===n-1;if(last)for(let t=0;t<9000;t+=120)out.push([k,120,t?2:true,t]);else{for(let t=0;t<hold;t+=140)out.push([k,140,!t]);for(const v of mv)out.push([k+v,ms,true])}}return out};
+const reel=(n,lite)=>{let [hold,mv,ms]=PSPD[ps9],out=[];if(lite&&mv.length>3){mv=mv.length>4?[.08,.32,.68,.94]:[.12,.5,.88];ms=85}for(let k=0;k<n;k++){const last=k===n-1;if(last)for(let t=0;t<9000;t+=120)out.push([k,120,t?2:true,t]);else{for(let t=0;t<hold;t+=140)out.push([k,140,!t]);for(const v of mv)out.push([k+v,ms,true])}}return out};
 let hop9=0;
 async function film9(job){
-  const c=mk('canvas',{width:360,height:640});c.setAttribute('role','img');c.setAttribute('aria-label','GIF 미리보기');$('cards').prepend(c);$('cards').scrollLeft=0;
+  const c=mk('canvas',{width:540,height:960});c.setAttribute('role','img');c.setAttribute('aria-label','GIF 미리보기');$('cards').prepend(c);$('cards').scrollLeft=0;
   const x=c.getContext('2d'),L=await herd9(),rest=t=>new Promise(q=>setTimeout(q,t));x.imageSmoothingQuality='high';
   let go9=!matchMedia('(prefers-reduced-motion:reduce)').matches;c.onclick=()=>{go9=!go9};
   x.drawImage(deck[0].small,0,0);while(!ready9&&job===making)await rest(100);
   const im9=deck.map(d=>d.small);
   for(let k=0,t=0,ver=hop9,f=reel(deck.length);job===making;){
     if(ver!==hop9){const now=Math.floor(f[k][0]);ver=hop9;f=reel(deck.length);k=Math.max(0,f.findIndex(q=>q[0]===now))}
-    const [at,ms,,e9=0]=f[k];pan9(x,360,640,at,im9,L,t,e9);t+=ms;for(let q=0;q<ms&&job===making&&ver===hop9;q+=140)await rest(Math.min(140,ms-q));
+    const [at,ms,,e9=0]=f[k];pan9(x,540,960,at,im9,L,t,e9);t+=ms;for(let q=0;q<ms&&job===making&&ver===hop9;q+=140)await rest(Math.min(140,ms-q));
     while((!go9||filming)&&job===making)await rest(150);
     if(++k>=f.length)k=t=0;
   }
@@ -1427,7 +1430,7 @@ $('outGo').onclick=async()=>{
   if(!noLib&&!busy&&ph.some(wait)){if(!counting)count();while(job===making&&counting){note9(`사람 나온 사진을 먼저 고르려고 살펴보고 있어요. ${ph.filter(wait).length}장 남았어요.`);await new Promise(q=>setTimeout(q,400))}if(job!==making)return}
   for(const [i,[m,part]] of l.entries()){
     note9(`카드를 만들고 있어요. ${l.length}장 중 ${i+1}장째예요.`);
-    let b,small;try{const c=await card(m,part);small=document.createElement('canvas');small.width=360;small.height=640;const y=small.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,0,0,360,640);if(m!==13)await foot9(c.getContext('2d'),m?(m-1+part*.5)/11.5:0,deck.length);b=await jpg(c);c.width=c.height=0}catch(e){continue}if(job!==making)return;
+    let b,small;try{const c=await card(m,part);small=document.createElement('canvas');small.width=540;small.height=960;const y=small.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,0,0,540,960);if(m!==13)await foot9(c.getContext('2d'),m?(m-1+part*.5)/11.5:0,deck.length);b=await jpg(c);c.width=c.height=0}catch(e){continue}if(job!==making)return;
     deck.push({m,part,b,small});if(deck.length===1)film9(job);const im=mk('img',{src:URL.createObjectURL(b),alt:m?m===13?'마지막 카드':m+'월 카드'+(part?' 두 번째':''):'표지 카드'});$('cards').append(im);
   }
   for(const b of ['o1','oa','og','ov'])$(b).disabled=false;ready9=true;note9(dl?'GIF 미리보기예요. 옆으로 밀면 카드가 나와요.':'카드를 꾹 누르면 사진에 저장할 수 있어요. GIF는 아래 버튼을 누르면 만들어요.');
@@ -1488,22 +1491,32 @@ const file9=(d,i)=>`${Y}_${String(i).padStart(2,'0')}_${d.m?d.m===13?'end':'mont
 $('o1').onclick=async()=>{const b=$('cards').getBoundingClientRect(),mid=b.left+b.width/2;let n=0,best=1e9;[...$('cards').children].forEach((e,i)=>{const q=e.getBoundingClientRect(),d=Math.abs(q.left+q.width/2-mid);if(d<best){best=d;n=i-1}});if(n<0)return note9('옆으로 밀어서 저장할 카드를 가운데에 놓아 주세요.');if(deck[n])note9(await give(file9(deck[n],n),deck[n].b)?'저장했어요.':'저장하지 않았어요.')};
 $('oa').onclick=async()=>{const f=[];for(const [i,d] of deck.entries())f.push([file9(d,i),new Uint8Array(await d.b.arrayBuffer())]);note9(await give(`${Y}_moment_cards.zip`,pack(f))?`${f.length}장을 저장했어요.`:'저장하지 않았어요.')};
 // GIF: 카드마다 잠깐 멈췄다가 몇 장만 거쳐 옆으로 넘긴다
+// 오차를 이웃 점에 나눠 준다(Floyd-Steinberg). 바탕처럼 색이 딱 맞는 곳은 그대로라 용량이 덜 는다
+function dith9(px,pal,W){
+  const n=px.length/4,H=n/W,out=new Uint8Array(n),memo=new Int16Array(32768).fill(-1);let a=new Float32Array(W*3+6),b=new Float32Array(W*3+6);
+  const near=(r,g,bl)=>{const k=(r>>3)<<10|(g>>3)<<5|bl>>3;if(memo[k]>=0)return memo[k];let m=0,d=1e9;for(let i=0;i<pal.length;i++){const q=pal[i],x=q[0]-r,y=q[1]-g,z=q[2]-bl,e=x*x*.3+y*y*.59+z*z*.11;if(e<d){d=e;m=i}}return memo[k]=m};
+  const cl=v=>v<0?0:v>255?255:v|0;
+  for(let y=0;y<H;y++){for(let x=0;x<W;x++){const i=(y*W+x)*4,o=x*3+3,r=cl(px[i]+a[o]),g=cl(px[i+1]+a[o+1]),z=cl(px[i+2]+a[o+2]),k=near(r,g,z),q=pal[k];out[y*W+x]=k;
+      for(let c=0;c<3;c++){let e=((c?c>1?z:g:r)-q[c])*.8;if(e<3&&e>-3)continue;a[o+3+c]+=e*.4375;b[o-3+c]+=e*.1875;b[o+c]+=e*.3125;b[o+3+c]+=e*.0625}}
+    [a,b]=[b,a];b.fill(0)}
+  return out;
+}
 $('og').onclick=async()=>{
   if(filming||!deck.length)return;const job=making;for(const b of ['o1','oa','og','ov','sp','ss'])$(b).disabled=true;
   try{
     note9('GIF를 만들고 있어요.');
     const {GIFEncoder,quantize,applyPalette}=await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
-    const W=360,H=640,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true}),gif=GIFEncoder(),L=await herd9();
+    const W=540,H=960,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true}),gif=GIFEncoder(),L=await herd9();
     x.imageSmoothingQuality='high';const imgs=deck.map(d=>d.small);
     let pal,prev;
     const add=(at,t,delay,fresh,e9)=>{
-      const whole=fresh===2;if(whole)fresh=false;const TOP=whole?0:590;pan9(x,W,H,at,imgs,L,t,e9);const y=fresh?0:TOP,px=x.getImageData(0,y,W,H-y).data;if(fresh)pal=quantize(px,255);
-      let ix=applyPalette(px,pal);
+      const whole=fresh===2;if(whole)fresh=false;const TOP=whole?0:885;pan9(x,W,H,at,imgs,L,t,e9);const y=fresh?0:TOP,px=x.getImageData(0,y,W,H-y).data;if(fresh)pal=quantize(px,255);
+      let ix=fresh&&Number.isInteger(at)?dith9(px,pal,W):applyPalette(px,pal);
       if(!fresh){const a=new Uint32Array(px.buffer),b=new Uint32Array(prev.buffer),all=new Uint8Array(W*H).fill(255);for(let i=0;i<a.length;i++)if(a[i]!==b[i])all[TOP*W+i]=ix[i];ix=all}
       prev=fresh?(at===imgs.length-1?px:px.slice(TOP*W*4)):px;
       const full=pal.slice();while(full.length<256)full.push([0,0,0]);gif.writeFrame(ix,W,H,{palette:full,delay,transparent:!fresh,transparentIndex:255,dispose:1,repeat:0});
     };
-    const list=reel(deck.length);
+    const list=reel(deck.length,true);
     let t9=0;for(const [k,[at,ms,fresh,e9]] of list.entries()){
       if(job!==making)return;if(k%8===0)note9(`GIF를 만들고 있어요. ${Math.round(k/list.length*100)}%`);
       add(at,t9,ms,fresh,e9);t9+=ms;await new Promise(q=>setTimeout(q));
