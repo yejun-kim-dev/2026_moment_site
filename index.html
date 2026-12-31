@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2026 사진 되돌아보기</title>
+<meta property="og:title" content="2026 MOMENT"><meta property="og:description" content="올해 사진을 월별로 되돌아보기"><meta property="og:image" content="https://yejun-kim-dev.github.io/2026_moment_site/thumb.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="2026 moment">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Gowun+Batang:wght@400;700&family=Black+Han+Sans&family=Noto+Sans+SC:wght@900&family=Noto+Sans+JP:wght@900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141216);--ink:light-dark(#1c1820,#f6f2f7);--soft:light-dark(#f3eff2,#242027);--mute:light-dark(#655d69,#b5adb9);--hot:#e8365d}
@@ -105,10 +109,12 @@ progress{width:100%;height:8px;accent-color:var(--hot)}
 <button id="binGo" class="opt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7"/></svg><span>휴지통</span></button>
 <p class="gt" data-for="allGet">저장</p>
 <button id="allGet" class="opt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.800L12 15.200l4.500-4.400M5 19.500h14"/></svg>사진 전부 저장</button>
+<button id="alO" class="opt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.6-4 3.500-6 7.500-6s6.900 2 7.500 6"/></svg><span></span></button>
 </div></details>
 </div>
 <progress id="prog" max="1" value="0" hidden aria-label="사진 정리 진행"></progress>
 <div id="now"><p id="msg" role="status"></p><button id="halt" class="txt" hidden>멈추기</button></div>
+<div id="alM" hidden><label for="alMs" id="alMt"></label><select id="alMs"></select></div><button id="alUp" class="txt" hidden>다시 올리기</button>
 <div id="cl" hidden><p id="clT"></p><button id="clGo" class="main" hidden>서버에 저장</button></div>
 <style>#cl{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:10px 10px 10px 16px;margin:0 0 14px;font-size:15px;line-height:1.4}#cl[hidden]{display:none}#clT{flex:1;margin:0}#clGo{flex:none;font-size:15px;min-height:44px;padding:0 16px}</style>
 <div id="cal"></div>
@@ -215,6 +221,10 @@ dialog[open]{display:flex;flex-direction:column}
 <div class="ft"><button id="mixGo">콜라주 만들기</button><button id="getAll" hidden>사진 저장</button></div>
 </dialog>
 <style>
+.guest :is(#menu,#how,#lead,#end,#cl,#ping,#same,#mv,.head .ico,#wipe,#msg){display:none!important}.guest:not(.album) :is(#foot,#outGo,#favGo),.guest:not(.album) .pen{display:none!important}.head h2.cut svg{display:block;overflow:visible}.album #cover svg{width:36px!important;height:36px!important;margin:-6px 0 -5px}.ph{position:relative}.ph .st{position:absolute;right:4px;bottom:4px;width:30px;height:30px;background:none!important;padding:0!important;left:auto!important}.ph .st svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 3px #0008)}.album #turn,.album #del[hidden]{display:none!important}.album #foot>div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88px;width:max-content;max-width:100%}
+.album #menu{display:block!important}.album #msg{display:block!important}.album:has(#gate) :is(#menu,#msg){display:none!important}#alM{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:15px}#alM[hidden]{display:none}#alM select{background:var(--soft);color:var(--ink);font-size:16px;min-height:44px;border:0;border-radius:10px;padding:0 10px}
+.guest:has(#gate) :is(#cal,#play,#outGo,#favGo){display:none!important}
+#gate{display:grid;gap:10px;max-width:340px;margin:48px auto}#gate input{font-size:18px;padding:13px 14px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);min-width:0}#gate button{min-height:48px;background:#ffc94f;color:#1c1820;border-radius:14px}#gate p{min-height:24px;color:var(--mute);font-size:14px}
 #out{background:var(--bg);color:var(--ink)}#out>p{padding:0 16px 6px;color:var(--mute);font-size:14px;min-height:28px}
 .spd{padding-bottom:0}.spd button{font-weight:400;font-size:14px;color:var(--mute);min-height:40px}
 #cards{flex:1;min-height:0;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(16px,calc(50% - 28vh));align-items:center}
@@ -301,17 +311,22 @@ const Y=2026,$=i=>document.getElementById(i);
 const off9=p=>!!p.d&&+p.d.slice(0,4)!==Y,day9=p=>!p.d?'':p.m&&(off9(p)||+p.d.slice(5,7)!==p.m)?`${Y}-${String(p.m).padStart(2,'0')}-${p.d.slice(8,10)}`:p.d.slice(0,10),inM=p=>!!p.d,key9=p=>day9(p)+(p.d||'').slice(10);
 const C=['#a9c8f0','#c9b8f2','#ffc2d4','#ffa9bd','#b5e08f','#7fd6a0','#5fd0e0','#ffd34f','#ffb35c','#ff8d5c','#d9a184','#ff8b96'];
 let trash9=[];
+// 주소 끝이 #friends면 친구가 구경하는 화면이다. 고치거나 저장하는 것은 모두 끈다
+// window.ALBUM이 있으면 친구들이 같이 올리는 공동 앨범(깃허브의 friends.html)이다
+const album=window.ALBUM||null,guest=!!album||!window.SOLO&&location.hash==='#friends';if(guest)document.body.classList.add('guest');if(album)document.body.classList.add('album');
+addEventListener('hashchange',()=>{if(!album&&(location.hash==='#friends')!==guest)location.reload()});
 let ph=[],notes={},db=null,list=[],at=0,timer=null,busy=false;
 const urls=new Map();
 const mk=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-const say=t=>$('msg').textContent=t;
+// 앨범에 올리는 동안은 올린 장수만 보여 주고, 정리하는 쪽 말은 담아 둔다
+let mute9=false,kept9='';const say=(t,go)=>{if(mute9&&go!==1)kept9=t;else $('msg').textContent=t};
 
 const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('recap2026',1);
   r.onupgradeneeded=()=>{r.result.createObjectStore('p',{keyPath:'id'});r.result.createObjectStore('n')};
   r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const lost=()=>{$('keep').textContent='이 기기에 저장할 수 없는 상태예요. 화면을 닫으면 정리한 내용이 사라져요.'};
 let quiet9=0;let later9=()=>{};
-const tx=(s,f)=>new Promise(ok=>{if(!db)return ok();try{const t=db.transaction(s,'readwrite');const q=f(t.objectStore(s));t.oncomplete=()=>{ok(q&&q.result);if(!quiet9)later9()};t.onerror=t.onabort=()=>{lost();ok()}}catch(e){lost();ok()}});
+const tx=(s,f)=>new Promise(ok=>{if(album)keep61(s);if(!db)return ok();try{const t=db.transaction(s,'readwrite');const q=f(t.objectStore(s));t.oncomplete=()=>{ok(q&&q.result);if(!quiet9)later9()};t.onerror=t.onabort=()=>{lost();ok()}}catch(e){lost();ok()}});
 // 어디서 오래 걸렸는지 맨 아래에 적는다
 let lap9={};const lap=o=>{Object.assign(lap9,o);const t=v=>v<60?`${Math.max(1,Math.round(v))}초`:`${Math.floor(v/60)}분 ${Math.round(v%60)}초`;$('spent').hidden=!lap9.n;$('spent').textContent=`방금 ${lap9.n}장에 걸린 시간: `+[['넣기','a'],['사람 세기','b'],['글쓰기','c']].filter(q=>lap9[q[1]]).map(q=>q[0]+' '+t(lap9[q[1]])).join(', ')};
 // 읽기는 실패를 숨기지 않는다. 비어 있는 것과 못 읽은 것을 구분해야 한다
@@ -370,6 +385,7 @@ async function where(f){
   }
   return null;
 }
+const sm9=new WeakMap(),tiny9=async(i,w,h)=>{const k=Math.min(1,560/Math.min(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);const b=await new Promise(q=>c.toBlob(q,'image/jpeg',.78));c.width=c.height=0;return b};
 async function shrink(f){
   const u=URL.createObjectURL(f),i=new Image();
   try{
@@ -377,13 +393,14 @@ async function shrink(f){
     const k=Math.min(1,1280/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));
     c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));c.width=c.height=0;
-    if(!b)throw 0;return await b.arrayBuffer();
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(!b)throw 0;const out=await b.arrayBuffer();if(album)sm9.set(out,await tiny9(c,c.width,c.height));c.width=c.height=0;return out;
   }finally{URL.revokeObjectURL(u)}
 }
 // 사진이 이 기기에 없으면 서버에 있는 것을 쓴다
-const buf9=async p=>{if(p.buf)return p.buf;const q=await fetch('/_blob/'+p.a);if(!q.ok)throw Error('blob');return q.arrayBuffer()};
-const src=p=>{if(!p.buf&&p.a)return '/_blob/'+p.a;if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(new Blob([p.buf],{type:'image/jpeg'})));return urls.get(p.id)};
+const buf9=async p=>{if(p.buf)return p.buf;const q=await fetch(src(p,1));if(!q.ok)throw Error('blob');return q.arrayBuffer()};
+const src=(p,big)=>{if(!p.buf&&p.a)return album?`${album.url}/storage/v1/object/public/album/${p.a}${big?'':'_s'}.jpg`:'/_blob/'+p.a;if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(new Blob([p.buf],{type:'image/jpeg'})));return urls.get(p.id)};
+// 카드나 GIF에 그릴 사진. 다른 곳에 있는 사진은 받아 와야 그림에 쓸 수 있다
+const big9=new Map(),draw9=async p=>{if(!album||p.buf)return src(p);if(!big9.has(p.a))big9.set(p.a,buf9(p).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{big9.delete(p.a);throw e}));return big9.get(p.a)},free9=()=>{for(const u of big9.values())u.then(x=>URL.revokeObjectURL(x),()=>{});big9.clear()};
 // 대표 사진: 직접 정한 것 > 사람 수(그 달 최대 대비) 2점 + 그날 찍은 장수(그 달 최대 대비) 1점
 let faces={},look={};
 // 색감, 대비, 밝기, 선명함으로 매긴 0~1점. 글자뿐인 흰 화면은 점수를 낮춘다
@@ -432,6 +449,7 @@ async function closer(i,opt){
 const badF=new Set();let noLib=false,slow9=0; // 한 장 세는 데 걸리는 시간. 느린 폰에서는 확대해서 다시 보는 단계를 건너뛴다
 const wait=p=>!noLib&&(faces[p.id]===undefined||!faces[p.id]&&look[p.id]===undefined)&&!badF.has(p.id);
 async function count(){
+  if(guest)return;
   if(counting||busy||!ph.some(wait))return check();
   counting=true;let n=0,failed=0;const t0=Date.now();
   try{
@@ -464,7 +482,7 @@ function draw(){
     b.onclick=()=>a.length?$('m'+m).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}):say(m+'월 사진이 아직 없어요.');
     return b}));
   $('months').replaceChildren(...[0,1,2,3,4,5,6,7,8,9,10,11,12].filter(m=>of(m).length).map(m=>{
-    const a=of(m),s=mk('section',{className:'mon',id:'m'+m},mk('div',{className:'head'},mk('h2',{textContent:name(m)}),mk('span',{textContent:a.length+'장'}),...(m&&sample&&notes['t'+m]?[again(m)]:[])));
+    const a=of(m),s=mk('section',{className:'mon',id:'m'+m},mk('div',{className:'head'},m?mk('h2',{className:'cut',innerHTML:LET.svg(m+'월',6,40,300),ariaLabel:m+'월'}):mk('h2',{textContent:name(m)}),mk('span',{textContent:a.length+'장'}),...(m&&sample&&notes['t'+m]?[again(m)]:[])));
     if(m){if(notes[m]!==undefined||notes['t'+m])s.append(typo(live('p',m+'월 제목',notes[m]||'',v=>{notes[m]=v;tx('n',s=>s.put(v,m));(notes.mine??={})[m]=1;tx('n',s=>s.put(notes.mine,'mine'))},'mt'),m*3+8))}
     else s.append(mk('button',{textContent:'몇 월인지 정해 주기',onclick:()=>openOdd()}));
     if(m)story(m,a,s);
@@ -488,6 +506,7 @@ function grid(a,m,max,key,flat){
 const live=(tag,label,value,set,cls='',done)=>{
   const e=mk(tag,{className:cls,textContent:value,spellcheck:false});
   try{e.contentEditable='plaintext-only'}catch(x){e.contentEditable='true'}
+  if(guest&&!album){e.removeAttribute('contenteditable');return e}
   e.setAttribute('role','textbox');e.setAttribute('aria-label',label);e.dataset.ph=label;
   const v=()=>e.textContent.replace(/\s+/g,' ').trim();
   e.oninput=()=>{if(!v())e.textContent='';set(v())};
@@ -653,12 +672,12 @@ async function spot9(gps){
 // 예전에 자동으로 붙은 "몇 장" 문구가 있는 달은 지우고 새로 쓴다. 직접 고친 글은 건드리지 않는다
 function recount9(){for(let m=1;m<13;m++){const T=notes['t'+m];if(T?.length&&T.every(t=>t.tmp)&&T.some(t=>/\d+장|한 장뿐|셔터 불난|앨범 지분/.test(t.title+t.line))){delete notes['t'+m];tx('n',s=>s.delete('t'+m));if(notes[m]===notes['l'+m]){for(const k of [m,'l'+m]){delete notes[k];tx('n',s=>s.delete(k))}}}}}
 let solving=false;
-async function solo(){
-  if(solving||sample||busy)return;solving=true;const used=new Set();let n=0;
+async function solo(only){
+  if(solving||sample||busy||album&&!only)return;solving=true;const used=new Set();let n=0;
   for(let m=1;m<13;m++){if(notes[m])used.add(notes[m]);for(const t of notes['t'+m]||[])used.add(t.title).add(t.line)}
   const once=l=>{const t=l.find(x=>!used.has(x));if(t)used.add(t);return t};
   for(let m=1;m<13;m++){
-    const a=of(m).filter(p=>inM(p,m));if(notes['t'+m]||!a.length||ph.some(p=>p.m===m&&wait(p)))continue;
+    const old=only&&notes['t'+m]||[],had=new Set(old.flatMap(t=>t.days)),a=of(m).filter(p=>inM(p,m)&&(!only||only.has(day9(p))&&!had.has(day9(p))));if(!only&&notes['t'+m]||!a.length||!only&&ph.some(p=>p.m===m&&wait(p)))continue;
     const by={};for(const p of a)(by[day9(p)]??=[]).push(p);
     const top=Object.keys(by).sort((x,y)=>{const v=d=>by[d].length+2*Math.max(...by[d].map(p=>faces[p.id]||0));return v(y)-v(x)}).slice(0,4).sort(),T=[];
     for(const d of top){
@@ -668,7 +687,7 @@ async function solo(){
     }
     const out=[];
     for(const {days,l,at} of T){
-      const md=days[0].slice(5),h=+l[0].d.slice(11,13),late=l.some(p=>{const q=+p.d.slice(11,13);return q>=21||q<4}),wd=DAY[new Date(days[0]+'T12:00').getDay()]+'요일',who=Math.max(...l.map(p=>faces[p.id]||0)),N=at?.name;
+      const md=days[0].slice(5),h=+l[0].d.slice(11,13),late=l.some(p=>{const q=+p.d.slice(11,13);return q>=21||q<4}),wd=DAY[new Date(days[0]+'T12:00').getDay()]+'요일',who=only?1:Math.max(...l.map(p=>faces[p.id]||0)),N=at?.name;
       const say9=[...({'01-01':['새해 첫 컷'],'02-14':['초콜릿 냄새 나는 날'],'05-05':['어른이날'],'10-31':['핼러윈 소동'],'12-24':['이브니까 봐준다'],'12-25':['메리메리 크리스마스-!'],'12-31':['올해의 마지막 컷']}[md]||[]),
         ...(at?.kind==='far'?[`${N} 접수 완료-!`,`여권 들고 ${N}`,`${N}에서 온 엽서`]:[]),...(at?.kind==='trip'?[`훌쩍, ${N}-!`,`${N} 한 바퀴`,`${N}까지 간 사람`]:[]),
         ...(who>2?['전원 출석-!','우리 다 모였다','이 조합 칭찬해']:[]),...(late?['막차는 모르겠고',`밤이 길었던 ${wd}`]:[]),
@@ -676,13 +695,13 @@ async function solo(){
       if(off9(l[0]))say9.splice(0,say9.length,...say9.filter(t=>!/요일|평일|밤|막차|부지런|월 .*일의 나/.test(t)&&!['새해 첫 컷','초콜릿 냄새 나는 날','어른이날','핼러윈 소동','이브니까 봐준다','메리메리 크리스마스-!','올해의 마지막 컷'].includes(t)),`디카가 기억하는 ${m}월`,`필름 감성 ${m}월`,'디카 속 그날');
       // 한 줄은 그날의 분위기로. 장수 이야기는 하지 않는다
       const real=!off9(l[0]),line=once([...(days.length>1?['하루로는 모자랐다.','집에 가기 싫었던 게 분명함.']:[]),...(at?.kind==='far'?['여권값 제대로 했다.','벌써 또 가고 싶다.','공기부터 달랐던 곳.']:[]),...(who>2?['이 멤버면 뭘 해도 웃기지.','다들 표정이 다 했다.','다시 모이자, 꼭.','조용할 틈이 없었던 날.','우리끼리만 아는 웃음 포인트.','헤어지기 싫어서 한참 서 있을 조합.','내년에도 이대로 모이기.']:[]),...(at?.kind==='trip'?['멀리 간 보람이 있었다.','돌아오는 길이 제일 아쉬웠지.']:[]),...(late&&real?['밤공기까지 저장해 둔 날.','이런 밤은 천천히 가도 되는데.']:[]),...(real&&h<9&&h>4?['일찍 나온 나, 칭찬해.']:[]),...(!who?['말없이 예뻤던 장면들.','눈에 먼저 담고, 카메라에 한 번 더.','그냥 지나치기엔 아까웠던 순간.']:['얼굴 보니까 그날 생각난다.','이 표정은 못 잊지.','표정에 그날 기분이 다 있네.','괜히 웃음 나는 얼굴.','이날의 나, 꽤 괜찮았다.']),'별일 없어서 더 좋았던 날.','나중에 보면 더 좋을 장면.','이런 날이 모여서 한 해가 됐다.','조용히 좋았던 하루.','문득 다시 가고 싶은 날.','아무 날도 아니라서 더 기억난다.','오래 두고 꺼내 볼 하루.'])||'';
-      out.push({days,title:once(say9)||say9.at(-1),place:N||'',line,ai:null,tmp:1});
+      out.push({days,title:once(say9)||say9.at(-1),place:N||'',line:line||'',ai:null,tmp:1});
     }
-    if(!out.length)continue;notes['t'+m]=out;await keep(m);n++;
+    if(!out.length)continue;notes['t'+m]=[...old,...out].sort((x,y)=>x.days[0]<y.days[0]?-1:1);await keep(m);n++;
     if(!notes[m]){const far=T.find(t=>t.at&&t.at.kind!=='gu')?.at.name,t=once([...(far?[`${far} 찍고 온 ${m}월`]:[]),...(Math.max(...a.map(p=>faces[p.id]||0))>2?[`다 같이 바빴던 ${m}월`]:[])])||once([`할 말 많은 ${m}월`,`소소하게 잘 논 ${m}월`]);
       notes[m]=notes['l'+m]=t;await tx('n',s=>s.put(t,m));await tx('n',s=>s.put(t,'l'+m))}
   }
-  solving=false;if(n){redraw();say('날짜랑 장소를 보고 제목을 붙였어요. 글자를 누르면 바로 고칠 수 있어요.')}
+  solving=false;if(n&&!only){redraw();say('날짜랑 장소를 보고 제목을 붙였어요. 글자를 누르면 바로 고칠 수 있어요.')}
 }
 function trouble(e){
   const c=e&&e.code;
@@ -716,7 +735,7 @@ function story(m,a,s){
   const first=a[0]&&day9(a[0]),hero=Math.max(0,T.findIndex(t=>t.days.includes(first)));
   T.forEach((t,ti)=>{
     const list=lead(a.filter(p=>t.days.includes(day9(p))),t.img,t.ai);if(ti===hero&&a[0]&&list[0]!==a[0])list.splice(0,list.length,a[0],...list.filter(p=>p!==a[0]));if(!list.length)return;
-    const pic=mk('button',{className:'post'},mk('img',{src:src(list[0]),alt:''}));pic.setAttribute('aria-label',(t.title||'소주제')+' 사진 크게 보기');pic.onclick=()=>show(list,0);
+    const pic=mk('button',{className:'post'},mk('img',{src:src(list[0],1),alt:''}));pic.setAttribute('aria-label',(t.title||'소주제')+' 사진 크게 보기');pic.onclick=()=>show(list,0);
     const big=ti===hero,box=mk('article',{className:'topic'},big?mk('div',{className:'hero'},pic,pen9(m)):grid(list,m,3,m+t.days[0],true)),put=k=>v=>{if(!t.mine&&!t.tmp&&t.title)t.was=t.title;t[k]=v;if(!t.mine)t.my={};t.mine=1;if(t.my)t.my[k]=1;delete t.tmp;keep(m)};
     // 글을 모두 지우고 나가면 소주제가 사라진다
     const gone=()=>setTimeout(()=>{if(!t.title&&!t.place&&!t.line&&!box.contains(document.activeElement)&&(notes['t'+m]||[]).includes(t)){notes['t'+m]=notes['t'+m].filter(x=>x!==t);keep(m);draw()}},200);
@@ -805,7 +824,7 @@ JSON 객체만 답하세요. 예: {"month":"... ${m}월","cover":1,"topics":[{"d
   }
   asking--;doing.delete(m);ctls.delete(ctl);redraw();return good;
 }
-(async()=>{try{const u=await window.claude?.use('sample'),l=u&&await u.limits();if(l?.images){imgs=l.images.maxCount;sample=u;if(ph.length)redraw();auto()}}catch(e){}state9({w:!!sample});if(!sample){alone=true;auto()}})();
+(async()=>{if(guest)return;try{const u=await window.claude?.use('sample'),l=u&&await u.limits();if(l?.images){imgs=l.images.maxCount;sample=u;if(ph.length)redraw();auto()}}catch(e){}state9({w:!!sample});if(!sample){alone=true;auto()}})();
 setTimeout(()=>{if(!sample){alone=true;auto()}},12000); // Claude를 쓸 수 있는지 답이 늦으면 먼저 붙여 두고, 나중에 되면 다시 쓴다
 
 // ZIP 목록만 먼저 읽고, 사진은 한 장씩 꺼내 메모리를 아낀다
@@ -831,24 +850,24 @@ async function unzip(z){
   }
   return out;
 }
-$('files').onchange=e=>{const fs=[...e.target.files];e.target.value='';$('menu').open=false;add(fs.map(f=>async()=>f))};
+$('files').onchange=e=>{const fs=[...e.target.files];e.target.value='';$('menu').open=false;const go9=f=>album?pick61(f,fs.length):f();go9(()=>add(fs.map(f=>async()=>f)))};
 $('zip').onchange=async e=>{const z=e.target.files[0];e.target.value='';$('menu').open=false;if(!z||busy)return;say('ZIP을 열고 있어요.');
-  try{const a=await unzip(z);a.data?await restore(a):a.length?add(a,true):say('이 ZIP에는 사진이 없어요.')}
+  try{const a=await unzip(z),f=()=>a.data?restore(a):a.length?add(a,true):say('이 ZIP에는 사진이 없어요.');album?await pick61(f,a.length):await f()}
   catch(x){say(x.message==='big'?'ZIP이 너무 커요. 기간을 나눠서 만들어 주세요.':'ZIP을 열 수 없어요. 파일이 다 저장됐는지 확인해 주세요.')}};
 const eta=ms=>ms<8000?'':ms<9e4?` 약 ${Math.ceil(ms/1e4)*10}초 남았어요.`:` 약 ${Math.round(ms/6e4)}분 남았어요.`;
 async function add(fs,zip){
   if(!fs.length||busy)return;
   busy=true;$('files').disabled=$('zip').disabled=true;$('prog').hidden=false;let ok=0,old=0,bad=0,dup=0,gps=0,out=0,n=0,told=0;const into={},back={};
-  loadLib().catch(()=>{});const t0=Date.now();let at9=0;
+  if(!guest)loadLib().catch(()=>{});const t0=Date.now();let at9=0;
   await Promise.all([0,1,2].map(async()=>{while(at9<fs.length){const get=fs[at9++];
-    n++;say(`${fs.length}장 중 ${n}장째 정리하고 있어요.${n>12?eta((Date.now()-t0)/n*(fs.length-n)):''}`);$('prog').value=n/fs.length;if(n===6||n%(fs.length>200?60:15)===0)redraw();
+    n++;say(`${fs.length}장 중 ${n}장째 정리하고 있어요.${n>12?eta((Date.now()-t0)/n*(fs.length-n)):''}`);if(!mute9)$('prog').value=n/fs.length;if(n===6||n%(fs.length>200?60:15)===0)redraw();
     try{
       const f=await get(),own=f.size<5e6&&/jpe?g$/i.test(f.name||'')?get61(await f.arrayBuffer()):null;
       if(own){told++;const {q}=own,m=q.m;if(own.f!==undefined)faces[q.id]=own.f;if(own.k!==undefined)look[q.id]=own.k;
         if(own.h!==undefined&&!notes.mine?.[m]){notes[m]=own.h;if(own.hl!==undefined)notes['l'+m]=own.hl;if(own.hm)(notes.mine??={})[m]=1}
         if(own.v&&!notes['v'+m])notes['v'+m]=q.id;
         if(Array.isArray(own.t))back[m]??={mine:(notes['t'+m]||[]).some(t=>t.mine),l:own.t};
-        const b=bin.find(p=>p.id===q.id),had=ph.find(p=>p.id===q.id);if(b){bring([b]);ok++}else if(had)dup++;else{swap61(q);const p={...q,buf:own.buf};ph.push(p);await save(p);ok++;into[p.m]=(into[p.m]||0)+1;if(odds().includes(p))old++}
+        const b=bin.find(p=>p.id===q.id),had=ph.find(p=>p.id===q.id);if(b){bring([b]);ok++}else if(had)dup++;else{swap61(q);const p={...q,buf:own.buf};if(album&&p.fav)p.my=true;ph.push(p);await save(p);ok++;into[p.m]=(into[p.m]||0)+1;if(odds().includes(p))old++}
         continue}
       const d=await taken(f);
       const id=[d,f.size,d&&!d.endsWith(' 12:00:00')?'':f.name].join('|');
@@ -886,7 +905,7 @@ $('allGet').onclick=async()=>{
   $('allGet').disabled=false;
 };
 const key61=p=>p.d||p.m?`${day9(p)||`${Y}-${String(p.m).padStart(2,'0')}-01`} ${(p.d||'').slice(11,19)||'12:00:00'}`:'';
-function swap61(q,skip){const k=key61(q);if(!k)return;const o=ph.find(p=>key61(p)===k&&p.id!==q.id&&!skip?.has(p.id)&&/^\d+$/.test(p.id.split('|')[1])&&!got61.has(p.id));if(!o){got61.add(q.id);return}
+function swap61(q,skip){if(album)return;const k=key61(q);if(!k)return;const o=ph.find(p=>key61(p)===k&&p.id!==q.id&&!skip?.has(p.id)&&/^\d+$/.test(p.id.split('|')[1])&&!got61.has(p.id));if(!o){got61.add(q.id);return}
   got61.add(q.id);if(o.fav&&!q.fav)q.fav=o.fav;if(o.a)trash9.push(o.a);ph=ph.filter(p=>p!==o);tx('p',s=>s.delete(o.id))}
 const got61=new Set();
 async function restore(a){
@@ -903,8 +922,8 @@ async function restore(a){
   const ids61=new Set(o.photos.map(p=>p.id));const have=new Map(ph.map(p=>[p.id,p])),trash=new Map(bin.map(p=>[p.id,p]));let n=0,box=[];
   const flush=async()=>{const b=box;box=[];if(b.length)await tx('p',s=>{for(const p of b)s.put(p)})};
   await each9(o.photos,8,async({f,...p})=>{
-    if(++n%10===0){say(`사진을 가져오고 있어요. ${o.photos.length}장 중 ${n}장`);$('prog').value=n/o.photos.length;await new Promise(q=>setTimeout(q))}
-    const old=have.get(p.id);if(old){had++;const keep9=set9(old)&&!set9(p);if(p.fav&&!old.fav||p.m!==old.m&&!keep9||p.ok&&!old.ok){old.fav=old.fav||p.fav;if(!keep9){old.m=p.m;if(p.ok)old.ok=1}save(old)}return}
+    if(++n%10===0){say(`사진을 가져오고 있어요. ${o.photos.length}장 중 ${n}장`);if(!mute9)$('prog').value=n/o.photos.length;await new Promise(q=>setTimeout(q))}
+    const old=have.get(p.id);if(album&&p.fav)(old||p).my=true;if(old){had++;const keep9=set9(old)&&!set9(p);if(p.fav&&!old.fav||p.m!==old.m&&!keep9||p.ok&&!old.ok){old.fav=old.fav||p.fav;if(!keep9){old.m=p.m;if(p.ok)old.ok=1}save(old)}return}
     try{const b=trash.get(p.id);if(b){bring([b]);ok++;return}const raw=await (await by.get(base(f))()).arrayBuffer();p.buf=get61(raw)?.buf||raw;swap61(p,ids61);ph.push(p);box.push(p);ok++;if(box.length>=25)await flush()}catch(e){bad++}
   });
   await flush();
@@ -1009,11 +1028,12 @@ async function wipe9(ids){
 const topicOf=p=>(notes['t'+p.m]||[]).find(t=>p.d&&t.days.includes(day9(p)));
 function paint(){
   const p=list[at],on=!!p.fav;
-  $('big').src=src(p);$('view').style.setProperty('--im',`url("${src(p)}")`);
+  $('big').src=src(p,1);$('view').style.setProperty('--im',`url("${src(p)}")`);
   $('big').alt=name(p.m)+' 사진';
   $('cap').textContent=p.d?`${+day9(p).slice(5,7)}월 ${+day9(p).slice(8,10)}일`:name(p.m);
+  if(album){$('cap').textContent+=p.who?` · ${p.who}`:'';$('del').hidden=!(p.mine||role9===2);$('del').lastElementChild.textContent='빼기';ask61=null}
   $('mvS').value=p.m||'';$('rep').disabled=!p.m;$('rep').setAttribute('aria-pressed',!!p.m&&of(p.m)[0]===p);$('rep').setAttribute('aria-label',`${name(p.m)} 대표 사진으로 쓰기`);
-  $('cover').setAttribute('aria-pressed',on);$('cover').setAttribute('aria-label',on?'즐겨찾기에서 빼기':'즐겨찾기에 넣기');
+  $('cover').setAttribute('aria-pressed',on);$('cover').setAttribute('aria-label',on?'즐겨찾기에서 빼기':'즐겨찾기에 넣기');if(album){$('cover').firstElementChild.innerHTML=starSvg(p.n||0,p.my);$('cover').setAttribute('aria-pressed',!!p.my);$('cover').setAttribute('aria-label',`${p.my?'내 별 빼기':'별 누르기'}, 지금 ${p.n||0}개`)}
 }
 function show(a,i){list=a;at=i;paint();if(!$('view').open)$('view').showModal()}
 const stop=()=>{clearInterval(timer);timer=null};
@@ -1037,7 +1057,7 @@ $('view').addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.del
 $('close').onclick=()=>$('view').close();$('view').onclose=()=>{stop();film=false;draw();if(turned){turned=false;keepFaces();up9();if(notes.sig)tx('n',s=>s.put(notes.sig,'sig'));count()}};
 $('view').onkeydown=e=>{if(e.target.id==='mvS')return;const k={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(k){e.preventDefault();stop();go(k)}};
 $('play').onclick=()=>{show([1,2,3,4,5,6,7,8,9,10,11,12,0].flatMap(m=>of(m)),0);film=true;start()};
-$('cover').onclick=()=>{stop();const p=list[at],t=topicOf(p);p.fav=p.fav?0:Date.now();p.cover=false;memo9.clear();
+$('cover').onclick=()=>{stop();const p=list[at],t=topicOf(p);if(album)star61(p);else p.fav=p.fav?0:Date.now();p.cover=false;memo9.clear();
   if(t?.img){delete t.img;keep(p.m)}save(p);paint();face()};
 $('mvS').append(mk('option',{value:'',textContent:'달 고르기',disabled:true}),...[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>mk('option',{value:m,textContent:m+'월'})));
 $('mvS').onfocus=stop;$('mvS').onchange=()=>{stop();const p=list[at],v=+$('mvS').value;if(!v)return;if(notes['v'+p.m]===p.id)setRep(p.m,null);p.m=v;p.ok=1;memo9.clear();save(p);paint()};
@@ -1056,7 +1076,7 @@ $('turn').onclick=async()=>{
   }catch(e){}
   turning=false;
 };
-$('del').onclick=()=>{stop();const p=list[at];drop([p]);list=list.filter(q=>q!==p);
+$('del').onclick=async()=>{stop();const p=list[at];if(album&&!await pull61(p))return;if(album)ph=ph.filter(q=>q!==p);else drop([p]);list=list.filter(q=>q!==p);
   if(!list.length)return $('view').close();at%=list.length;paint()};
 // ── 휴지통 ── 뺀 사진은 7일 보관한 뒤 지운다
 const WEEK=6048e5;let bin=[];
@@ -1093,7 +1113,7 @@ function oddDraw(){
       mk('div',{className:'oo'},...l.map(p=>{const b=mk('button',{className:'ph'},mk('img',{src:src(p),alt:'',loading:'lazy'}),mk('span',{textContent:p.m?p.m+'월':'?'}));b.setAttribute('aria-pressed',oddOn.has(p.id));b.setAttribute('aria-label',`지금 ${p.m?p.m+'월':'달 없음'}에 있는 사진`);
         b.onclick=()=>{oddOn.has(p.id)?oddOn.delete(p.id):oddOn.add(p.id);b.setAttribute('aria-pressed',oddOn.has(p.id))};return b})))}));
 }
-const openOdd=()=>{if(!odds().length)return;$('menu').open=false;oddOn.clear();oddDraw();if(!$('odd').open)$('odd').showModal()};
+const openOdd=()=>{if(guest||!odds().length)return;$('menu').open=false;oddOn.clear();oddDraw();if(!$('odd').open)$('odd').showModal()};
 $('oddGo').onclick=openOdd;$('oddX').onclick=()=>$('odd').close();$('oddOk').onclick=()=>{for(const p of odds())if(p.m){p.ok=1;save(p)}$('odd').close()};$('odd').onclose=()=>{memo9.clear();draw();auto()};
 $('repX').onclick=()=>$('reps').close();
 $('binGo').onclick=()=>{$('menu').open=false;binPick=new Set();binDraw();$('bin').showModal()};
@@ -1220,7 +1240,7 @@ $('dupX').onclick=()=>$('dup').close();
 $('dup').onclose=()=>{const n=undo.reduce((t,u)=>t+u.out.length,0);draw();find(false);say(n?`비슷한 사진 ${n}장은 휴지통에 7일 동안 있어요.`:'')};
 // ── 즐겨찾기, 콜라주 ──
 const favs=()=>ph.filter(p=>p.fav).sort((a,b)=>key9(a)<key9(b)?-1:key9(a)>key9(b)?1:0);
-const face=()=>{$('favGo').hidden=!favs().length;$('outGo').hidden=!ph.length;$('allGet').hidden=!dl||!ph.length};
+const face=()=>{if(guest&&!album)return;$('favGo').hidden=!favs().length;$('outGo').hidden=!ph.length;$('allGet').hidden=!dl||!ph.length};
 let pickd=new Set(),dl=null;
 function favDraw(){
   const f=favs();$('favT').textContent=`즐겨찾기 ${f.length}장`;tell();
@@ -1228,6 +1248,7 @@ function favDraw(){
     const b=mk('button',{className:'ph'},mk('img',{src:src(p),alt:'',loading:'lazy'}));
     b.setAttribute('aria-label',`즐겨찾기 ${i+1} 고르기`);b.setAttribute('aria-pressed',pickd.has(p));
     b.onclick=()=>{pickd.has(p)?pickd.delete(p):pickd.add(p);b.setAttribute('aria-pressed',pickd.has(p));tell()};
+    if(album&&p.n)b.append(mk('span',{className:'st',innerHTML:`<svg viewBox="0 0 24 24" aria-hidden="true">${starSvg(p.n,p.my)}</svg>`}));
     return mk('div',{},b)}));
 }
 const tell=()=>$('favN').textContent=pickd.size?`${pickd.size}장 골랐어요.`:'고르지 않으면 전체로 해요.';
@@ -1261,10 +1282,10 @@ const down9={save:async({filename,data})=>{
   if(matchMedia('(pointer:coarse)').matches&&!/zip$/.test(filename)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e?.name==='AbortError')throw{code:'declined'}}
   const a=mk('a',{href:URL.createObjectURL(f),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }};
-const VER='v12311132';
+const VER='v12311700';
 if(window.SOLO)(async()=>{try{const t=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='(v\d+)'/)?.[1];if(v&&v>VER&&!busy&&!location.search.includes(v))location.replace(location.pathname+'?'+v)}catch(e){}})();
 if(window.SOLO){$('keep').textContent=$('keep').dataset.solo;navigator.storage?.persist?.().catch(()=>{})}
-(async()=>{try{dl=window.SOLO?down9:await window.claude?.use('downloads');if(dl)$('getAll').hidden=$('mixGet').hidden=false;face()}catch(e){}state9({d:!!dl})})();
+(async()=>{if(guest&&!album)return;try{dl=window.SOLO||album?down9:await window.claude?.use('downloads');if(dl)$('getAll').hidden=$('mixGet').hidden=false;face()}catch(e){}state9({d:!!dl})})();
 // 콜라주: 칸 나누기를 여러 번 해 보고 사진이 가장 덜 잘리는 배치를 고른다
 let ratio=.8,made=null,mixing=false;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1278,7 +1299,7 @@ async function mixUp(){
   if(mixing)return;mixing=true;
   try{
     let l=chosen();if(l.length>12)l=shuffle(l.slice()).slice(0,pickd.size?12:9);
-    const im=await Promise.all(l.map(async p=>{const i=new Image();i.src=src(p);await i.decode();return i}));
+    const im=await Promise.all(l.map(async p=>{const i=new Image();i.src=await draw9(p);await i.decode();return i}));
     const W=ratio<.7?1440:1800,H=Math.round(W/ratio),G=Math.round(W*.012);let top=null,low=1e9;
     for(let k=0;k<400;k++){
       const c=split(shuffle(im.slice()),0,0,W-G,H-G,[]);let bad=0;
@@ -1366,7 +1387,7 @@ const PLAN9={
 };
 async function fill9(x,list,X,Y,W,H){
   const rank=list.map(p=>of(p.m)[0]===p?2:p.fav?1:0),best=Math.max(...rank),bigs=rank.map((v,i)=>v===best?i:-1).filter(i=>i>=0).slice(0,3); // 큰 자리에 놓을 후보
-  const im=await Promise.all(list.map(p=>pic(src(p)))),G=10,n=im.length,key=list.map((p,i)=>p.id+rank[i]).join()+Math.round(H);let got=memo9.get(key); // 미리 본 배치 그대로 저장한다
+  const im=await Promise.all(list.map(async p=>pic(await draw9(p)))),G=10,n=im.length,key=list.map((p,i)=>p.id+rank[i]).join()+Math.round(H);let got=memo9.get(key); // 미리 본 배치 그대로 저장한다
   if(!got){let low=1e9;
     for(const [name,plan] of Object.entries(PLAN9)){if(name==='even'?n>3&&last9.length&&last9.includes(name):n<4||last9.includes(name))continue;
       for(let k=0;k<260;k++){
@@ -1386,7 +1407,7 @@ async function card(m,part=0){
     const L=await logoPic(),lw=620,lh=lw*L.naturalHeight/L.naturalWidth;x.drawImage(L,230,210,lw,lh);
     const g=14,w=(920-g*2)/3,y0=250+lh+50,h=Math.min(w,(1640-y0-g*3)/4);
     for(let i=0;i<12;i++){const a=of(i+1),X=80+i%3*(w+g),Y=y0+Math.floor(i/3)*(h+g);
-      if(a.length){put9(x,await pic(src(a[0])),X,Y,w,h,24);x.fillStyle='#0004';x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}else{x.fillStyle=C[i];x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}
+      if(a.length){put9(x,await pic(await draw9(a[0])),X,Y,w,h,24);x.fillStyle='#0004';x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}else{x.fillStyle=C[i];x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}
       await word(x,String(i+1),6,63,a.length?'#fff1d6':'#45202f',X+20,Y+16,w-40)}
     return c;
   }
@@ -1440,7 +1461,7 @@ const spd=()=>{$('sp').textContent='사진 '+SNAME[ps9];$('ss').textContent='말
 const spin=()=>{hop9++;const g=$('gif9');if(g){URL.revokeObjectURL(g.src);g.remove();$('cards').querySelector('canvas').hidden=false;note9('속도를 바꿨어요. GIF를 다시 눌러 만들어 주세요.')}spd();$('cards').scrollTo({left:0,behavior:'smooth'});try{localStorage.setItem('spd9',JSON.stringify([ps9,ss9]))}catch(e){}};
 $('sp').onclick=()=>{ps9=(ps9+1)%3;spin()};$('ss').onclick=()=>{ss9=(ss9+1)%3;spin()};
 $('outX').onclick=()=>$('out').close();
-$('out').onclose=()=>{making++;filming=false;for(const i of $('cards').children)i.src&&URL.revokeObjectURL(i.src);$('cards').replaceChildren();deck=[]};
+$('out').onclose=()=>{making++;filming=false;for(const i of $('cards').children)i.src&&URL.revokeObjectURL(i.src);$('cards').replaceChildren();deck=[];free9()};
 // 파노라마: 카드가 옆으로 이어지고, 바닥의 꽃과 돌도 함께 흐른다. at은 지금 보는 자리(카드 수 단위)
 const PSPD=[[4200,[.03,.12,.27,.46,.66,.84,.96],80],[2600,[.05,.24,.55,.85],75],[1500,[.12,.55,.9],60]],SSPD=[75,125,210],SNAME=['느리게','보통','빠르게'];
 let ps9=1,ss9=1,words9=[];try{[ps9,ss9]=JSON.parse(localStorage.getItem('spd9'))||[1,1]}catch(e){}
@@ -1574,7 +1595,115 @@ const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smo
 $('logo').onclick=()=>scrollTo({top:0,behavior:calm()});
 addEventListener('scroll',()=>$('top').classList.toggle('on',scrollY>$('hi').offsetTop+$('hi').offsetHeight-60),{passive:true});
 draw();state9();
-(async()=>{
+// ── 공동 앨범 ── 사진과 목록은 Supabase에 있고, 비밀번호는 저장소가 확인한다
+let pw9='',role9=0,ask61=null,told9=false;
+const ls9=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){}return v||''};
+let meKey='';const me9=()=>meKey=meKey||ls9('alMe')||ls9('alMe',[...crypto.getRandomValues(new Uint8Array(18))].map(b=>b.toString(16).padStart(2,'0')).join(''));
+const call9=(path,o)=>fetch(album.url+path,{...o,headers:{apikey:album.key,...o.headers}});
+async function rpc9(fn,a){const q=await call9('/rest/v1/rpc/'+fn,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(a)});if(!q.ok)throw Error((await q.text().catch(()=>''))||q.status);const t=await q.text();return t?JSON.parse(t):null}
+// 별은 한 사람이 사진마다 하나씩 누르고, 모두의 별 개수(n)를 같이 본다. my=내가 눌렀는지, m0=저장소에 있는 내 별
+let star9=0;
+async function stars61(){const l=ph.filter(p=>p.a&&!!p.my!==!!p.m0).map(p=>[p,!!p.my]);if(!l.length)return;await rpc9('album_star',{p_pw:pw9,p_me:me9(),p_who:ls9('alWho')||'친구',p_items:l.map(([p,v])=>({k:p.id,on:v?1:0}))});for(const [p,v] of l)p.m0=v}
+function star61(p){p.my=!p.my;p.n=Math.max(0,(p.n||0)+(p.my?1:-1));p.fav=p.n?Date.now():0;clearTimeout(star9);star9=setTimeout(async()=>{let ok=true;try{await stars61()}catch(e){ok=false;console.warn(String(e?.message||e));for(const q of ph)if(q.a&&!!q.my!==!!q.m0){q.my=q.m0;q.n=Math.max(0,q.n+(q.my?1:-1));q.fav=q.n?q.fav||1:0}if($('view').open){paint();$('cover').lastElementChild.textContent='저장 못 했어요';setTimeout(()=>$('cover').lastElementChild.textContent='즐겨찾기',2500)}}star9=0},350)}
+// 가운데에 하얀 숫자가 든 별. 내가 누른 것은 주황, 친구만 누른 것은 회색
+const starSvg=(n,my)=>`<path d="M12 1.800l3.200 6.500 7.100 1-5.200 5 1.300 7.100L12 18l-6.400 3.400 1.300-7.100-5.200-5 7.100-1z" style="fill:${n?my?'#f0762b':'#8d8694':'none'};stroke:${n?my?'#f0762b':'#8d8694':'currentColor'}"/>`+(n?`<text x="12" y="${n>9?15:15.4}" text-anchor="middle" style="fill:#fff;stroke:none;font:800 ${n>99?6:n>9?7.5:9}px -apple-system,sans-serif">${+n}</text>`:'');
+let dirty9=0;
+// 글은 누구나 고친다. 칸마다 따로 저장해서, 서로 다른 달을 고치면 겹치지 않는다. was61=저장소에 있는 글
+let was61={};const KEY61=/^(mine|[tlcv]?([1-9]|1[0-2]))$/,shot61=()=>{const o={};for(const k in notes)if(KEY61.test(k)&&notes[k]!==undefined)o[k]=JSON.stringify(notes[k]);return o};
+async function words61(){
+  const {gone,seen,kept,faces2,sig,base9,fr,...w}=notes;await rpc9('album_words_set',{p_pw:pw9,p_w:{notes:w,faces,look}});was61=shot61();
+}
+async function notes61(){const now=shot61();for(const k of new Set([...Object.keys(now),...Object.keys(was61)]))if(now[k]!==was61[k]){await rpc9('album_note',{p_pw:pw9,p_key:k,p_val:now[k]===undefined?null:JSON.parse(now[k])});if(now[k]===undefined)delete was61[k];else was61[k]=now[k]}}
+function keep61(){if(!role9||mute9||sending9)return;clearTimeout(dirty9);dirty9=setTimeout(async function go(){if(sending9){dirty9=setTimeout(go,1500);return}const me=dirty9;try{await notes61()}catch(e){console.warn(String(e?.message||e));say('글을 저장하지 못했어요. 인터넷을 확인하고 다시 고쳐 주세요.')}if(dirty9===me)dirty9=0},900)}
+function take9(o){
+  role9=o.role;document.body.classList.toggle('own',role9===2);const have=new Map(ph.filter(p=>p.buf).map(p=>[p.id,p]));for(const p of o.photos)have.delete(p.id);
+  ph=[...o.photos.map(p=>({...p,out:0})),...have.values()];const w=o.words||{};notes=w.notes||{};faces=w.faces||{};look=w.look||{};for(const p of ph)if(p.a){p.m0=p.my=!!p.my;if(p.n===undefined)p.n=p.fav?1:0}memo9.clear();was61=shot61();
+}
+const wait61=()=>ph.filter(p=>p.buf&&!p.a);
+const alSay=t=>say(t,1);
+function alBox(){
+  const w=wait61(),no=w.filter(p=>!p.m).length;$('alO').hidden=false;$('alO').lastElementChild.textContent=ls9('alWho')+(role9===2?' (주인)':'')+' · 바꾸기';$('alM').hidden=!no;$('alMt').textContent=`날짜가 없는 사진 ${no}장은 몇 월에 넣을까요?`;$('alUp').hidden=!w.length||sending9||!!no;
+}
+$('alMs').append(mk('option',{value:'',textContent:'달 고르기'}),...[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>mk('option',{value:m,textContent:m+'월'})));
+$('alMs').onchange=()=>{const m=+$('alMs').value;if(!m)return;for(const p of wait61())if(!p.m)p.m=m;$('alMs').value='';draw();alBox();send9()};
+// 고른 사진은 그 자리에서 작게 줄이고(찍은 자리는 지워진다) 바로 올린다
+async function pick61(run,total){
+  if(busy||sending9)return;const old=structuredClone({notes,faces,look});mute9=true;kept9='';
+  await send9((async()=>{try{await run()}finally{if(role9!==2)({notes,faces,look}=old);else told9=true;for(const p of wait61())delete p.gps}})(),total);
+}
+let sending9=false;
+async function small61(p){const h=sm9.get(p.buf);if(h)return h;const u=URL.createObjectURL(new Blob([p.buf],{type:'image/jpeg'})),i=new Image();try{i.src=u;await i.decode();return await tiny9(i,i.naturalWidth,i.naturalHeight)}finally{URL.revokeObjectURL(u)}}
+async function put61b(n,b){for(let k=0;;k++){let q;try{q=await call9('/storage/v1/object/album/'+n,{method:'POST',headers:{'content-type':'image/jpeg','cache-control':'max-age=31536000'},body:b})}catch(e){}
+  if(q?.ok)return;const t=q?await q.text().catch(()=>''):'';if(/Duplicate|already exists/i.test(t))return;if(k>2||q&&q.status<500&&q.status!==429)throw Error(t||'put');await wait9(1200*(k+1))}}
+async function send9(prod,total=0){
+  if(sending9||!prod&&busy)return;
+  const seen=new Set(),fresh=()=>wait61().filter(p=>p.m&&!seen.has(p));let feeding=!!prod,feedErr=null;
+  if(!prod&&!fresh().length&&!(told9&&role9===2))return alBox();
+  prod=(prod||Promise.resolve()).catch(e=>{feedErr=e}).finally(()=>{feeding=false});
+  sending9=mute9=true;$('files').disabled=$('zip').disabled=true;alBox();
+  const who=ls9('alWho')||'친구',dupes=new Set(),queue=[],later=[],t0=Date.now();let done=[],n=0,up=0,bad=0,why='',more=true,err=null;
+  const tick=()=>{const all=feeding?Math.max(total,seen.size):seen.size;$('prog').hidden=false;$('prog').value=all?n/all:0;alSay(n?`${all}장 중 ${n}장 올렸어요.${n>10&&all>12?eta((Date.now()-t0)/n*(all-n)):''} 화면을 켜 두세요.`:'사진을 올리고 있어요. 화면을 켜 두세요.')};tick();
+  const seal=()=>{const g=done;done=[];if(g.length)later.push((async()=>{
+    for(let k=0;;k++)try{await rpc9('album_done',{p_pw:pw9,p_me:me9(),p_ids:g.map(x=>x[1])});break}catch(e){if(k>2){bad+=g.length;up-=g.length;why=String(e?.message||e);return}await wait9(1500)}
+    for(const [p,id] of g){p.a=id;p.who=who;p.mine=true;delete p.buf;if(urls.has(p.id)){URL.revokeObjectURL(urls.get(p.id));urls.delete(p.id)}}})())};
+  // 한쪽에서는 줄여진 사진이 모이는 대로 번호표를 받고, 다른 쪽에서는 10장씩 동시에 보낸다
+  const feed=async()=>{try{for(;;){const was=feeding,l=fresh();
+      if(l.length&&(l.length>=6||!was)){const g=l.slice(0,50);for(const p of g)seen.add(p);
+        const ids=new Map((await rpc9('album_add',{p_pw:pw9,p_me:me9(),p_who:who,p_items:g.map(p=>({k:p.id,d:p.d||null,m:p.m,fav:0,ok:p.ok?1:0}))})).map(x=>[x.k,x.id]));
+        for(const p of g)if(ids.get(p.id))queue.push([p,ids.get(p.id)]);else{dupes.add(p);n++}continue}
+      if(!was&&!l.length)break;await wait9(100)}}catch(e){err=e}more=false};
+  const work=async()=>{for(;;){const x=queue.shift();if(!x){if(!more)return;await wait9(50);continue}const [p,id]=x;
+      try{const b=new Blob([p.buf],{type:'image/jpeg'}),q=await small61(p);await Promise.all([put61b(id+'_s.jpg',q),put61b(id+'.jpg',b)]);up++;done.push([p,id]);if(done.length>=25)seal()}catch(e){bad++;why=String(e?.message||e)}
+      n++;tick()}};
+  try{
+    await Promise.all([feed(),...Array.from({length:10},work)]);seal();await Promise.all(later);await prod;if(err)throw err;if(feedErr)throw feedErr;
+    await stars61().catch(e=>{why=String(e?.message||e)});
+    if(told9&&role9===2){await words61();told9=false}
+    if(dupes.size)ph=ph.filter(p=>!dupes.has(p));
+    const no=wait61().some(p=>!p.m),side=(kept9.match(/[^.]*(이미 있는|열 수 없었)[^.]*\./g)||[]).join(' ').trim();
+    alSay([up?`${up}장을 앨범에 올렸어요.`:!bad&&!no&&!dupes.size&&!side&&kept9,dupes.size&&`${dupes.size}장은 이미 있어요.`,bad&&`${bad}장은 못 올렸어요. 다시 올리기를 눌러 주세요.`,side,no&&'날짜가 없는 사진이 있어요. 달을 골라 주면 올릴게요.'].filter(Boolean).join(' '));
+    if(why)console.warn(why);
+  }catch(e){await prod;const t=String(e?.message||e);console.warn(t);alSay(/album_full/.test(t)?'앨범이 가득 찼어요.':/album_password/.test(t)?'비밀번호가 바뀌었어요. 새로고침해 주세요.':feedErr?'파일을 열지 못했어요. 다시 골라 주세요.':'끊겼어요. 다시 올리기를 누르면 남은 사진부터 올려요.')}
+  const days61=new Set(up?[...seen].filter(p=>p.a&&p.d).map(p=>day9(p)):[]);
+  sending9=mute9=false;$('files').disabled=$('zip').disabled=false;$('prog').hidden=true;
+  try{take9(await rpc9('album_open',{p_pw:pw9,p_me:me9()}));if(days61.size)await solo(days61)}catch(e){}
+  draw();alBox();
+}
+$('alUp').onclick=()=>send9();
+$('alO').onclick=()=>{if(busy||sending9)return;try{localStorage.removeItem('gw9')}catch(e){}location.reload()};
+// 내가 올린 사진만 뺀다(주인은 모두). 한 번 더 눌러야 빠진다
+async function pull61(p){
+  const t=$('del').lastElementChild;if(ask61!==p){ask61=p;t.textContent='정말 빼기';setTimeout(()=>{if(ask61===p){ask61=null;t.textContent='빼기'}},4000);return false}ask61=null;
+  if(!p.a)return true;t.textContent='빼는 중';
+  try{if(!await rpc9('album_remove',{p_pw:pw9,p_me:me9(),p_ids:[p.a]}))throw 0;call9('/storage/v1/object/album',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({prefixes:[p.a+'.jpg',p.a+'_s.jpg']})}).catch(()=>{});return true}
+  catch(e){t.textContent='못 뺐어요';return false}
+}
+// 친구가 그사이 올린 사진, 별, 글을 30초마다, 그리고 다시 돌아왔을 때 가져온다
+let seen61=Date.now(),last61='';
+async function pull9b(){
+  if(document.hidden||!pw9||busy||sending9||dirty9||star9||document.activeElement?.isContentEditable||document.querySelector('dialog[open]')||$('menu').open||Date.now()-seen61<9000)return;seen61=Date.now();
+  try{const o=await rpc9('album_open',{p_pw:pw9,p_me:me9()}),t=JSON.stringify(o);if(!o.role||t===last61||dirty9||star9||busy||sending9||document.activeElement?.isContentEditable||document.querySelector('dialog[open]'))return;last61=t;const y=scrollY;take9(o);draw();scrollTo(0,y)}catch(e){}
+}
+if(album){document.addEventListener('visibilitychange',pull9b);setInterval(pull9b,30000)}
+// ── 친구가 보는 화면 ── 사진 목록과 글은 album.json에 비밀번호로 잠겨 있다
+async function guest9(){
+  const un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),tell=t=>$('gN').textContent=t;let A;
+  const tryIt=async w=>{
+    if(album){w=w.normalize('NFC').trim();const o=await rpc9('album_open',{p_pw:w,p_me:me9()});if(!o.role)return false;pw9=w;take9(o);loaded=true;$('gate').remove();draw();alBox();return true}
+    A??=await fetch('album.json',{cache:'no-store'}).then(q=>{if(!q.ok)throw Error('file');return q.json()});
+    const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(w.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')),'PBKDF2',false,['deriveKey']),
+      key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(A.salt),iterations:A.n},k,{name:'AES-GCM',length:256},false,['decrypt']);
+    let raw;try{raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(A.iv)},key,un(A.data))}catch(e){A=null;return false}
+    const o=JSON.parse(new TextDecoder().decode(raw));ph=o.ph;notes=o.notes;faces=o.faces;look=o.look;loaded=true;$('gate').remove();draw();return true;
+  };
+  const gate=mk('form',{id:'gate'},mk('label',{textContent:'비밀번호',htmlFor:'gP'}),mk('input',{id:'gP',type:'text',autocomplete:'off',autocapitalize:'none',spellcheck:false}),mk('button',{textContent:'열기'}),mk('p',{id:'gN'}));
+  if(album)gate.children[1].after(mk('label',{textContent:'이름 (올린 사진에 같이 보여요)',htmlFor:'gW'}),mk('input',{id:'gW',type:'text',maxLength:20,autocomplete:'nickname',value:ls9('alWho')}));
+  gate.lastChild.setAttribute('role','status');$('months').before(gate);
+  gate.onsubmit=async e=>{e.preventDefault();const w=$('gP').value,b=gate.querySelector('button');if(!w.trim())return;if(album){const n=$('gW').value.trim();if(!n){tell('이름도 적어 주세요.');$('gW').focus();return}ls9('alWho',n)}b.disabled=true;tell('여는 중이에요.');
+    try{if(await tryIt(w)){try{localStorage.setItem('gw9',w)}catch(e){}return}tell('비밀번호가 맞지 않아요.')}catch(e){tell(album?'앨범이 쉬고 있거나 인터넷이 끊겼어요. 잠시 뒤에 다시 눌러 주세요.':'열지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')}b.disabled=false};
+  let old='';try{old=localStorage.getItem('gw9')||''}catch(e){}if(old&&(!album||ls9('alWho')))try{await tryIt(old)}catch(e){}
+}
+if(guest)guest9();else(async()=>{
   try{db=await open();
     // 글을 먼저 읽고, 사진은 40장씩 나눠 읽는다. 한 번에 다 읽으면 폰에서 실패할 수 있다
     const k=await sure9('n',s=>s.getAllKeys()),v=await sure9('n',s=>s.getAll());k.forEach((x,i)=>{if(x==='faces2')faces={...v[i],...faces};else if(x==='look')look={...v[i],...look};else notes[x]??=v[i]});
