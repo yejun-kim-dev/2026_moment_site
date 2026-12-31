@@ -221,7 +221,7 @@ dialog[open]{display:flex;flex-direction:column}
 <div class="ft"><button id="mixGo">콜라주 만들기</button><button id="getAll" hidden>사진 저장</button></div>
 </dialog>
 <style>
-.guest :is(#menu,#how,#lead,#end,#cl,#ping,#same,#mv,.head .ico,#wipe,#msg){display:none!important}.guest:not(.album) :is(#foot,#outGo,#favGo),.guest:not(.album) .pen{display:none!important}.head h2.cut svg{display:block;overflow:visible}.album #cover svg{width:36px!important;height:36px!important;margin:-6px 0 -5px}.ph{position:relative}.ph .st{position:absolute;right:4px;bottom:4px;width:30px;height:30px;background:none!important;padding:0!important;left:auto!important}.ph .st svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 3px #0008)}.album #turn,.album #del[hidden]{display:none!important}.album #foot>div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88px;width:max-content;max-width:100%}
+.guest :is(#menu,#how,#lead,#end,#cl,#ping,#same,#mv,.head .ico,#wipe,#msg){display:none!important}.guest:not(.album) :is(#foot,#outGo,#favGo),.guest:not(.album) .pen{display:none!important}.head h2.cut svg{display:block;overflow:visible}.album #cover svg{width:27px!important;height:27px!important;margin:-2px 0 -1px}.ph{position:relative}.ph .st{position:absolute;right:4px;bottom:4px;width:30px;height:30px;background:none!important;padding:0!important;left:auto!important}.ph .st svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 3px #0008)}.album #turn,.album #del[hidden]{display:none!important}.album #foot>div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88px;width:max-content;max-width:100%}
 .album #menu{display:block!important}.album #msg{display:block!important}.album:has(#gate) :is(#menu,#msg){display:none!important}#alM{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:15px}#alM[hidden]{display:none}#alM select{background:var(--soft);color:var(--ink);font-size:16px;min-height:44px;border:0;border-radius:10px;padding:0 10px}
 .guest:has(#gate) :is(#cal,#play,#outGo,#favGo){display:none!important}
 #gate{display:grid;gap:10px;max-width:340px;margin:48px auto}#gate input{font-size:18px;padding:13px 14px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);min-width:0}#gate button{min-height:48px;background:#ffc94f;color:#1c1820;border-radius:14px}#gate p{min-height:24px;color:var(--mute);font-size:14px}
@@ -400,7 +400,9 @@ async function shrink(f){
 const buf9=async p=>{if(p.buf)return p.buf;const q=await fetch(src(p,1));if(!q.ok)throw Error('blob');return q.arrayBuffer()};
 const src=(p,big)=>{if(!p.buf&&p.a)return album?`${album.url}/storage/v1/object/public/album/${p.a}${big?'':'_s'}.jpg`:'/_blob/'+p.a;if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(new Blob([p.buf],{type:'image/jpeg'})));return urls.get(p.id)};
 // 카드나 GIF에 그릴 사진. 다른 곳에 있는 사진은 받아 와야 그림에 쓸 수 있다
-const big9=new Map(),draw9=async p=>{if(!album||p.buf)return src(p);if(!big9.has(p.a))big9.set(p.a,buf9(p).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{big9.delete(p.a);throw e}));return big9.get(p.a)},free9=()=>{for(const u of big9.values())u.then(x=>URL.revokeObjectURL(x),()=>{});big9.clear()};
+const big9=new Map(),get9=async(p,big)=>{const u=src(p,big)+'?c=1';for(let k=0;;k++){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const q=await fetch(u,{signal:c.signal});if(!q.ok)throw Error('blob');return URL.createObjectURL(await q.blob())}catch(e){if(k)throw e}finally{clearTimeout(t)}}};
+// 큰 자리만 원본, 나머지는 작은 사진으로 그려서 빨리 만든다. 원본이 안 오면 작은 사진을 쓴다
+const draw9=(p,big)=>{if(!album||p.buf)return Promise.resolve(src(p));const k=p.a+(big?'':'_s');if(!big9.has(k)){const q=get9(p,big).catch(e=>{if(big)return get9(p,false);throw e});q.catch(()=>big9.delete(k));big9.set(k,q)}return big9.get(k)},free9=()=>{for(const u of big9.values())u.then(x=>URL.revokeObjectURL(x),()=>{});big9.clear()};
 // 대표 사진: 직접 정한 것 > 사람 수(그 달 최대 대비) 2점 + 그날 찍은 장수(그 달 최대 대비) 1점
 let faces={},look={};
 // 색감, 대비, 밝기, 선명함으로 매긴 0~1점. 글자뿐인 흰 화면은 점수를 낮춘다
@@ -1282,7 +1284,7 @@ const down9={save:async({filename,data})=>{
   if(matchMedia('(pointer:coarse)').matches&&!/zip$/.test(filename)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e?.name==='AbortError')throw{code:'declined'}}
   const a=mk('a',{href:URL.createObjectURL(f),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }};
-const VER='v12311700';
+const VER='v12311730';
 if(window.SOLO)(async()=>{try{const t=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='(v\d+)'/)?.[1];if(v&&v>VER&&!busy&&!location.search.includes(v))location.replace(location.pathname+'?'+v)}catch(e){}})();
 if(window.SOLO){$('keep').textContent=$('keep').dataset.solo;navigator.storage?.persist?.().catch(()=>{})}
 (async()=>{if(guest&&!album)return;try{dl=window.SOLO||album?down9:await window.claude?.use('downloads');if(dl)$('getAll').hidden=$('mixGet').hidden=false;face()}catch(e){}state9({d:!!dl})})();
@@ -1299,7 +1301,7 @@ async function mixUp(){
   if(mixing)return;mixing=true;
   try{
     let l=chosen();if(l.length>12)l=shuffle(l.slice()).slice(0,pickd.size?12:9);
-    const im=await Promise.all(l.map(async p=>{const i=new Image();i.src=await draw9(p);await i.decode();return i}));
+    const im=await Promise.all(l.map(async p=>{const i=new Image();i.src=await draw9(p,l.length<7);await i.decode();return i}));
     const W=ratio<.7?1440:1800,H=Math.round(W/ratio),G=Math.round(W*.012);let top=null,low=1e9;
     for(let k=0;k<400;k++){
       const c=split(shuffle(im.slice()),0,0,W-G,H-G,[]);let bad=0;
@@ -1386,8 +1388,10 @@ const PLAN9={
   middle:(l,W,H)=>{const h=H*(.4+Math.random()*.14),y=(H-h)*(.4+Math.random()*.2),k=Math.ceil((l.length-1)/2);return split(l.slice(k+1),0,y+h,W,H-y-h,split(l.slice(1,k+1),0,0,W,y,[[l[0],0,y,W,h]]))}
 };
 async function fill9(x,list,X,Y,W,H){
-  const rank=list.map(p=>of(p.m)[0]===p?2:p.fav?1:0),best=Math.max(...rank),bigs=rank.map((v,i)=>v===best?i:-1).filter(i=>i>=0).slice(0,3); // 큰 자리에 놓을 후보
-  const im=await Promise.all(list.map(async p=>pic(await draw9(p)))),G=10,n=im.length,key=list.map((p,i)=>p.id+rank[i]).join()+Math.round(H);let got=memo9.get(key); // 미리 본 배치 그대로 저장한다
+  const n9=list.length,rank=list.map(p=>of(p.m)[0]===p?2:p.fav?1:0),best=Math.max(...rank),bigs=rank.map((v,i)=>v===best?i:-1).filter(i=>i>=0).slice(0,3); // 큰 자리에 놓을 후보
+  if(album)list=list.slice(); // 못 받은 사진은 빼고 만든다
+  const got9=await Promise.all(list.map(async(p,i)=>pic(await draw9(p,rank[i]===best||n9<4)).catch(()=>null)));if(got9.some(i=>!i)){for(let i=got9.length;i--;)if(!got9[i]){got9.splice(i,1);list.splice(i,1);rank.splice(i,1)}if(!got9.length)throw 0;for(let i=bigs.length;i--;)if(bigs[i]>=got9.length)bigs.splice(i,1);if(!bigs.length)bigs.push(0)}
+  const im=got9,G=10,n=im.length,key=list.map((p,i)=>p.id+rank[i]).join()+Math.round(H);let got=memo9.get(key); // 미리 본 배치 그대로 저장한다
   if(!got){let low=1e9;
     for(const [name,plan] of Object.entries(PLAN9)){if(name==='even'?n>3&&last9.length&&last9.includes(name):n<4||last9.includes(name))continue;
       for(let k=0;k<260;k++){
@@ -1406,9 +1410,10 @@ async function card(m,part=0){
   if(!m){
     const L=await logoPic(),lw=620,lh=lw*L.naturalHeight/L.naturalWidth;x.drawImage(L,230,210,lw,lh);
     const g=14,w=(920-g*2)/3,y0=250+lh+50,h=Math.min(w,(1640-y0-g*3)/4);
+    const im12=await Promise.all([1,2,3,4,5,6,7,8,9,10,11,12].map(async m=>{const a=of(m);return a.length?pic(await draw9(a[0])).catch(()=>null):null}).map(q=>q.catch(()=>null)));
     for(let i=0;i<12;i++){const a=of(i+1),X=80+i%3*(w+g),Y=y0+Math.floor(i/3)*(h+g);
-      if(a.length){put9(x,await pic(await draw9(a[0])),X,Y,w,h,24);x.fillStyle='#0004';x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}else{x.fillStyle=C[i];x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}
-      await word(x,String(i+1),6,63,a.length?'#fff1d6':'#45202f',X+20,Y+16,w-40)}
+      if(im12[i]){put9(x,im12[i],X,Y,w,h,24);x.fillStyle='#0004';x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}else{x.fillStyle=C[i];x.beginPath();x.roundRect(X,Y,w,h,24);x.fill()}
+      await word(x,String(i+1),6,63,im12[i]?'#fff1d6':'#45202f',X+20,Y+16,w-40)}
     return c;
   }
   if(m===13){
