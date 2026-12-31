@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2026 MOMENT</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
 <meta property="og:title" content="2026 MOMENT"><meta property="og:description" content="올해 사진을 월별로 되돌아보기"><meta property="og:image" content="https://yejun-kim-dev.github.io/2026_moment_site/IMG_4222.png">
-<link rel="icon" type="image/png" href="IMG_4221.png">
-<link rel="apple-touch-icon" href="IMG_4221.png">
+<link rel="icon" type="image/png" href="IMG_4228.png">
+<link rel="apple-touch-icon" href="IMG_4228.png">
 <meta name="apple-mobile-web-app-title" content="2026 moment">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Gowun+Batang:wght@400;700&family=Black+Han+Sans&family=Noto+Sans+SC:wght@900&family=Noto+Sans+JP:wght@900&display=swap">
 <style>
@@ -1284,7 +1284,7 @@ const down9={save:async({filename,data})=>{
   if(matchMedia('(pointer:coarse)').matches&&!/zip$/.test(filename)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e?.name==='AbortError')throw{code:'declined'}}
   const a=mk('a',{href:URL.createObjectURL(f),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }};
-const VER='v12311780';
+const VER='v12311790';
 if(window.SOLO||album)(async()=>{try{const t=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='(v\d+)'/)?.[1];if(v&&v>VER&&!busy&&!(album&&sending9)&&!location.search.includes(v))location.replace(location.pathname+'?'+v)}catch(e){}})();
 if(window.SOLO){$('keep').textContent=$('keep').dataset.solo;navigator.storage?.persist?.().catch(()=>{})}
 (async()=>{if(guest&&!album)return;try{dl=window.SOLO||album?down9:await window.claude?.use('downloads');if(dl)$('getAll').hidden=$('mixGet').hidden=false;face()}catch(e){}state9({d:!!dl})})();

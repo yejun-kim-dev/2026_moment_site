@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2026 사진 되돌아보기</title>
 <meta property="og:title" content="2026 MOMENT"><meta property="og:description" content="올해 사진을 월별로 되돌아보기"><meta property="og:image" content="https://yejun-kim-dev.github.io/2026_moment_site/IMG_4222.png">
-<link rel="icon" type="image/png" href="IMG_4221.png">
-<link rel="apple-touch-icon" href="IMG_4221.png">
+<link rel="icon" type="image/png" href="IMG_4228.png">
+<link rel="apple-touch-icon" href="IMG_4228.png">
 <meta name="apple-mobile-web-app-title" content="2026 moment">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Gowun+Batang:wght@400;700&family=Black+Han+Sans&family=Noto+Sans+SC:wght@900&family=Noto+Sans+JP:wght@900&display=swap">
 <style>
@@ -221,7 +221,7 @@ dialog[open]{display:flex;flex-direction:column}
 <div class="ft"><button id="mixGo">콜라주 만들기</button><button id="getAll" hidden>사진 저장</button></div>
 </dialog>
 <style>
-.guest :is(#menu,#how,#lead,#end,#cl,#ping,#same,#mv,.head .ico,#wipe,#msg){display:none!important}.guest:not(.album) :is(#foot,#outGo,#favGo),.guest:not(.album) .pen{display:none!important}.head h2.cut svg{display:block;overflow:visible}.album #cover svg{width:24px!important;height:24px!important;margin:0}#alV{margin:2px 12px 4px;font-size:12px;color:var(--mute)}.ph{position:relative}.ph .st{position:absolute;right:4px;bottom:4px;width:30px;height:30px;background:none!important;padding:0!important;left:auto!important}.ph .st svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 3px #0008)}.album #turn,.album #del[hidden]{display:none!important}.album #foot>div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88px;width:max-content;max-width:100%}
+.guest :is(#menu,#how,#lead,#end,#cl,#ping,#same,#mv,.head .ico,#wipe,#msg){display:none!important}.guest:not(.album) :is(#foot,#outGo,#favGo),.guest:not(.album) .pen{display:none!important}.head h2.cut svg{display:block;overflow:visible}.album #foot .ib svg{width:28px!important;height:28px!important}#alV{margin:2px 12px 4px;font-size:12px;color:var(--mute)}.ph{position:relative}.ph .st{position:absolute;right:4px;bottom:4px;width:30px;height:30px;background:none!important;padding:0!important;left:auto!important}.ph .st svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 3px #0008)}.album #turn,.album #del[hidden]{display:none!important}.album #foot>div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88px;width:max-content;max-width:100%}
 .album #menu{display:block!important}.album #msg{display:block!important}.album:has(#gate) :is(#menu,#msg){display:none!important}#alM{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:15px}#alM[hidden]{display:none}#alM select{background:var(--soft);color:var(--ink);font-size:16px;min-height:44px;border:0;border-radius:10px;padding:0 10px}
 .guest:has(#gate) :is(#cal,#play,#outGo,#favGo){display:none!important}
 #gate{display:grid;gap:10px;max-width:340px;margin:48px auto}#gate input{font-size:18px;padding:13px 14px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);min-width:0}#gate button{min-height:48px;background:#ffc94f;color:#1c1820;border-radius:14px}#gate p{min-height:24px;color:var(--mute);font-size:14px}
@@ -1284,7 +1284,7 @@ const down9={save:async({filename,data})=>{
   if(matchMedia('(pointer:coarse)').matches&&!/zip$/.test(filename)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e?.name==='AbortError')throw{code:'declined'}}
   const a=mk('a',{href:URL.createObjectURL(f),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }};
-const VER='v12311760';
+const VER='v12311790';
 if(window.SOLO||album)(async()=>{try{const t=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='(v\d+)'/)?.[1];if(v&&v>VER&&!busy&&!(album&&sending9)&&!location.search.includes(v))location.replace(location.pathname+'?'+v)}catch(e){}})();
 if(window.SOLO){$('keep').textContent=$('keep').dataset.solo;navigator.storage?.persist?.().catch(()=>{})}
 (async()=>{if(guest&&!album)return;try{dl=window.SOLO||album?down9:await window.claude?.use('downloads');if(dl)$('getAll').hidden=$('mixGet').hidden=false;face()}catch(e){}state9({d:!!dl})})();
@@ -1611,7 +1611,7 @@ let star9=0;
 async function stars61(){const l=ph.filter(p=>p.a&&!!p.my!==!!p.m0).map(p=>[p,!!p.my]);if(!l.length)return;await rpc9('album_star',{p_pw:pw9,p_me:me9(),p_who:ls9('alWho')||'친구',p_items:l.map(([p,v])=>({k:p.id,on:v?1:0}))});for(const [p,v] of l)p.m0=v}
 function star61(p){p.my=!p.my;p.n=Math.max(0,(p.n||0)+(p.my?1:-1));p.fav=p.n?Date.now():0;clearTimeout(star9);star9=setTimeout(async()=>{let ok=true;try{await stars61()}catch(e){ok=false;console.warn(String(e?.message||e));for(const q of ph)if(q.a&&!!q.my!==!!q.m0){q.my=q.m0;q.n=Math.max(0,q.n+(q.my?1:-1));q.fav=q.n?q.fav||1:0}if($('view').open){paint();$('cover').lastElementChild.textContent='저장 못 했어요';setTimeout(()=>$('cover').lastElementChild.textContent='즐겨찾기',2500)}}star9=0},350)}
 // 가운데에 하얀 숫자가 든 별. 내가 누른 것은 주황, 친구만 누른 것은 회색
-const starSvg=(n,my)=>`<path d="M12 1.800l3.200 6.500 7.100 1-5.200 5 1.300 7.100L12 18l-6.400 3.400 1.300-7.100-5.200-5 7.100-1z" style="fill:${n?my?'#f0762b':'#8d8694':'none'};stroke:${n?my?'#f0762b':'#8d8694':'currentColor'}"${n?'':' transform="translate(1.6 1.6) scale(.865)"'}/>`+(n?`<text x="12" y="${n>9?15:15.4}" text-anchor="middle" style="fill:#fff;stroke:none;font:800 ${n>99?6:n>9?7.5:9}px -apple-system,sans-serif">${+n}</text>`:'');
+const starSvg=(n,my)=>{const c=my?'#f0762b':'#8d8694';return`<g transform="translate(12 12) scale(${n?.84:.8}) translate(-12 -11.6)"><path d="M12 1.800l3.200 6.500 7.100 1-5.200 5 1.300 7.100L12 18l-6.400 3.400 1.300-7.100-5.200-5 7.100-1z" style="fill:${n?c:'none'};stroke:${n?c:'currentColor'}${n?';stroke-width:1':';stroke-width:2.1'}"/>${n?`<text x="12" y="${n>9?15:15.5}" text-anchor="middle" style="fill:#fff;stroke:none;font:800 ${n>99?6.4:n>9?8:10}px -apple-system,sans-serif">${+n}</text>`:''}</g>`};
 let dirty9=0;
 // 글은 누구나 고친다. 칸마다 따로 저장해서, 서로 다른 달을 고치면 겹치지 않는다. was61=저장소에 있는 글
 let was61={};const KEY61=/^(mine|[tlcv]?([1-9]|1[0-2]))$/,shot61=()=>{const o={};for(const k in notes)if(KEY61.test(k)&&notes[k]!==undefined)o[k]=JSON.stringify(notes[k]);return o};
