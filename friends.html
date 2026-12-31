@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2026 MOMENT</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta property="og:title" content="2026 MOMENT"><meta property="og:description" content="올해 사진을 월별로 되돌아보기"><meta property="og:image" content="https://yejun-kim-dev.github.io/2026_moment_site/thumb.png">
-<link rel="icon" type="image/png" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:title" content="2026 MOMENT"><meta property="og:description" content="올해 사진을 월별로 되돌아보기"><meta property="og:image" content="https://yejun-kim-dev.github.io/2026_moment_site/IMG_4222.png">
+<link rel="icon" type="image/png" href="IMG_4221.png">
+<link rel="apple-touch-icon" href="IMG_4221.png">
 <meta name="apple-mobile-web-app-title" content="2026 moment">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Gowun+Batang:wght@400;700&family=Black+Han+Sans&family=Noto+Sans+SC:wght@900&family=Noto+Sans+JP:wght@900&display=swap">
 <style>
@@ -109,7 +109,7 @@ progress{width:100%;height:8px;accent-color:var(--hot)}
 <button id="binGo" class="opt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7"/></svg><span>휴지통</span></button>
 <p class="gt" data-for="allGet">저장</p>
 <button id="allGet" class="opt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.800L12 15.200l4.500-4.400M5 19.500h14"/></svg>사진 전부 저장</button>
-<button id="alO" class="opt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.6-4 3.500-6 7.500-6s6.900 2 7.500 6"/></svg><span></span></button>
+<button id="alO" class="opt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.6-4 3.500-6 7.500-6s6.900 2 7.500 6"/></svg><span></span></button><p id="alV"></p>
 </div></details>
 </div>
 <progress id="prog" max="1" value="0" hidden aria-label="사진 정리 진행"></progress>
@@ -221,7 +221,7 @@ dialog[open]{display:flex;flex-direction:column}
 <div class="ft"><button id="mixGo">콜라주 만들기</button><button id="getAll" hidden>사진 저장</button></div>
 </dialog>
 <style>
-.guest :is(#menu,#how,#lead,#end,#cl,#ping,#same,#mv,.head .ico,#wipe,#msg){display:none!important}.guest:not(.album) :is(#foot,#outGo,#favGo),.guest:not(.album) .pen{display:none!important}.head h2.cut svg{display:block;overflow:visible}.album #cover svg{width:27px!important;height:27px!important;margin:-2px 0 -1px}.ph{position:relative}.ph .st{position:absolute;right:4px;bottom:4px;width:30px;height:30px;background:none!important;padding:0!important;left:auto!important}.ph .st svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 3px #0008)}.album #turn,.album #del[hidden]{display:none!important}.album #foot>div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88px;width:max-content;max-width:100%}
+.guest :is(#menu,#how,#lead,#end,#cl,#ping,#same,#mv,.head .ico,#wipe,#msg){display:none!important}.guest:not(.album) :is(#foot,#outGo,#favGo),.guest:not(.album) .pen{display:none!important}.head h2.cut svg{display:block;overflow:visible}.album #cover svg{width:24px!important;height:24px!important;margin:0}#alV{margin:2px 12px 4px;font-size:12px;color:var(--mute)}.ph{position:relative}.ph .st{position:absolute;right:4px;bottom:4px;width:30px;height:30px;background:none!important;padding:0!important;left:auto!important}.ph .st svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 3px #0008)}.album #turn,.album #del[hidden]{display:none!important}.album #foot>div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88px;width:max-content;max-width:100%}
 .album #menu{display:block!important}.album #msg{display:block!important}.album:has(#gate) :is(#menu,#msg){display:none!important}#alM{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:15px}#alM[hidden]{display:none}#alM select{background:var(--soft);color:var(--ink);font-size:16px;min-height:44px;border:0;border-radius:10px;padding:0 10px}
 .guest:has(#gate) :is(#cal,#play,#outGo,#favGo){display:none!important}
 #gate{display:grid;gap:10px;max-width:340px;margin:48px auto}#gate input{font-size:18px;padding:13px 14px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);min-width:0}#gate button{min-height:48px;background:#ffc94f;color:#1c1820;border-radius:14px}#gate p{min-height:24px;color:var(--mute);font-size:14px}
@@ -1284,8 +1284,8 @@ const down9={save:async({filename,data})=>{
   if(matchMedia('(pointer:coarse)').matches&&!/zip$/.test(filename)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e?.name==='AbortError')throw{code:'declined'}}
   const a=mk('a',{href:URL.createObjectURL(f),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }};
-const VER='v12311730';
-if(window.SOLO)(async()=>{try{const t=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='(v\d+)'/)?.[1];if(v&&v>VER&&!busy&&!location.search.includes(v))location.replace(location.pathname+'?'+v)}catch(e){}})();
+const VER='v12311760';
+if(window.SOLO||album)(async()=>{try{const t=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='(v\d+)'/)?.[1];if(v&&v>VER&&!busy&&!(album&&sending9)&&!location.search.includes(v))location.replace(location.pathname+'?'+v)}catch(e){}})();
 if(window.SOLO){$('keep').textContent=$('keep').dataset.solo;navigator.storage?.persist?.().catch(()=>{})}
 (async()=>{if(guest&&!album)return;try{dl=window.SOLO||album?down9:await window.claude?.use('downloads');if(dl)$('getAll').hidden=$('mixGet').hidden=false;face()}catch(e){}state9({d:!!dl})})();
 // 콜라주: 칸 나누기를 여러 번 해 보고 사진이 가장 덜 잘리는 배치를 고른다
@@ -1611,7 +1611,7 @@ let star9=0;
 async function stars61(){const l=ph.filter(p=>p.a&&!!p.my!==!!p.m0).map(p=>[p,!!p.my]);if(!l.length)return;await rpc9('album_star',{p_pw:pw9,p_me:me9(),p_who:ls9('alWho')||'친구',p_items:l.map(([p,v])=>({k:p.id,on:v?1:0}))});for(const [p,v] of l)p.m0=v}
 function star61(p){p.my=!p.my;p.n=Math.max(0,(p.n||0)+(p.my?1:-1));p.fav=p.n?Date.now():0;clearTimeout(star9);star9=setTimeout(async()=>{let ok=true;try{await stars61()}catch(e){ok=false;console.warn(String(e?.message||e));for(const q of ph)if(q.a&&!!q.my!==!!q.m0){q.my=q.m0;q.n=Math.max(0,q.n+(q.my?1:-1));q.fav=q.n?q.fav||1:0}if($('view').open){paint();$('cover').lastElementChild.textContent='저장 못 했어요';setTimeout(()=>$('cover').lastElementChild.textContent='즐겨찾기',2500)}}star9=0},350)}
 // 가운데에 하얀 숫자가 든 별. 내가 누른 것은 주황, 친구만 누른 것은 회색
-const starSvg=(n,my)=>`<path d="M12 1.800l3.200 6.500 7.100 1-5.200 5 1.300 7.100L12 18l-6.400 3.400 1.300-7.100-5.200-5 7.100-1z" style="fill:${n?my?'#f0762b':'#8d8694':'none'};stroke:${n?my?'#f0762b':'#8d8694':'currentColor'}"/>`+(n?`<text x="12" y="${n>9?15:15.4}" text-anchor="middle" style="fill:#fff;stroke:none;font:800 ${n>99?6:n>9?7.5:9}px -apple-system,sans-serif">${+n}</text>`:'');
+const starSvg=(n,my)=>`<path d="M12 1.800l3.200 6.500 7.100 1-5.200 5 1.300 7.100L12 18l-6.400 3.400 1.300-7.100-5.200-5 7.100-1z" style="fill:${n?my?'#f0762b':'#8d8694':'none'};stroke:${n?my?'#f0762b':'#8d8694':'currentColor'}"${n?'':' transform="translate(1.6 1.6) scale(.865)"'}/>`+(n?`<text x="12" y="${n>9?15:15.4}" text-anchor="middle" style="fill:#fff;stroke:none;font:800 ${n>99?6:n>9?7.5:9}px -apple-system,sans-serif">${+n}</text>`:'');
 let dirty9=0;
 // 글은 누구나 고친다. 칸마다 따로 저장해서, 서로 다른 달을 고치면 겹치지 않는다. was61=저장소에 있는 글
 let was61={};const KEY61=/^(mine|[tlcv]?([1-9]|1[0-2]))$/,shot61=()=>{const o={};for(const k in notes)if(KEY61.test(k)&&notes[k]!==undefined)o[k]=JSON.stringify(notes[k]);return o};
@@ -1627,7 +1627,7 @@ function take9(o){
 const wait61=()=>ph.filter(p=>p.buf&&!p.a);
 const alSay=t=>say(t,1);
 function alBox(){
-  const w=wait61(),no=w.filter(p=>!p.m).length;$('alO').hidden=false;$('alO').lastElementChild.textContent=ls9('alWho')+(role9===2?' (주인)':'')+' · 바꾸기';$('alM').hidden=!no;$('alMt').textContent=`날짜가 없는 사진 ${no}장은 몇 월에 넣을까요?`;$('alUp').hidden=!w.length||sending9||!!no;
+  const w=wait61(),no=w.filter(p=>!p.m).length;$('alO').hidden=false;$('alV').textContent=VER;$('alO').lastElementChild.textContent=ls9('alWho')+(role9===2?' (주인)':'')+' · 바꾸기';$('alM').hidden=!no;$('alMt').textContent=`날짜가 없는 사진 ${no}장은 몇 월에 넣을까요?`;$('alUp').hidden=!w.length||sending9||!!no;
 }
 $('alMs').append(mk('option',{value:'',textContent:'달 고르기'}),...[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>mk('option',{value:m,textContent:m+'월'})));
 $('alMs').onchange=()=>{const m=+$('alMs').value;if(!m)return;for(const p of wait61())if(!p.m)p.m=m;$('alMs').value='';draw();alBox();send9()};
