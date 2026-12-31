@@ -166,6 +166,7 @@ textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);b
 </ol>
 </section>
 <div id="months"></div>
+<div id="pk" role="status" hidden><p id="pkN"></p><button id="pkD">빼기</button><button id="pkX">취소</button></div>
 <div id="end">
 <p id="keep" data-solo="사진은 이 기기 안에만 저장되고 어디로도 보내지 않아요. 원본은 지우지 마세요.">사진은 이 기기에 저장되고, 「서버에 저장」을 누르면 이 앱의 서버 공간에도 저장돼요. 글을 쓸 때는 작게 줄인 사진 일부와 대략적인 위치, 고쳐 쓴 글이 Claude에 전달돼요. 원본은 지우지 마세요.</p>
 <p id="state" style="color:var(--mute);font-size:14px;margin-top:6px"></p>
@@ -224,6 +225,9 @@ dialog[open]{display:flex;flex-direction:column}
 .guest :is(#menu,#how,#lead,#end,#cl,#ping,#same,#mv,.head .ico,#wipe,#msg){display:none!important}.guest:not(.album) :is(#foot,#outGo,#favGo),.guest:not(.album) .pen{display:none!important}.head h2.cut svg{display:block;overflow:visible}.album #foot .ib svg{width:28px!important;height:28px!important}#alV{margin:2px 12px 4px;font-size:12px;color:var(--mute)}.ph{position:relative}.ph .st{position:absolute;right:4px;bottom:4px;width:30px;height:30px;background:none!important;padding:0!important;left:auto!important}.ph .st svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 3px #0008)}.album #turn,.album #del[hidden]{display:none!important}.album #foot>div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88px;width:max-content;max-width:100%}
 .album #menu{display:block!important}.album #msg{display:block!important}.album:has(#gate) :is(#menu,#msg){display:none!important}#alM{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:15px}#alM[hidden]{display:none}#alM select{background:var(--soft);color:var(--ink);font-size:16px;min-height:44px;border:0;border-radius:10px;padding:0 10px}
 .guest:has(#gate) :is(#cal,#play,#outGo,#favGo){display:none!important}
+#months button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}#months button img{-webkit-touch-callout:none;pointer-events:none}
+.picking #menu,.picking .pen{display:none!important}.picking #months .grid button,.picking #months .post{position:relative}.picking #months button.sel img{opacity:.55;transform:scale(.9);border-radius:12px}.picking #months :is(.grid button:not(.more),.post)::before{content:"";position:absolute;z-index:1;right:8px;top:8px;width:24px;height:24px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:#0004}.picking #months button.sel.sel.sel::before{border-color:#ffc94f;background:#ffc94f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.500l4 4 8-9' fill='none' stroke='%231c1820' stroke-width='3'/%3E%3C/svg%3E") center/18px no-repeat}
+#pk{position:fixed;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);background:#1c1820;color:#fff;border-radius:18px;padding:8px 8px 8px 18px;box-shadow:0 10px 30px #0007}#pk[hidden]{display:none}body:has(#pk:not([hidden])) #menu{visibility:hidden}#pk p{margin:0 8px 0 0;font-size:15px;line-height:1.35;word-break:keep-all}#pk button{min-height:44px;padding:0 16px;border-radius:12px;background:#ffffff1f;color:#fff;flex:none}#pkD{background:#ffc94f!important;color:#1c1820!important;font-weight:700}#pk button:disabled{opacity:.4}
 #gate{display:grid;gap:10px;max-width:340px;margin:48px auto}#gate input{font-size:18px;padding:13px 14px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);min-width:0}#gate button{min-height:48px;background:#ffc94f;color:#1c1820;border-radius:14px}#gate p{min-height:24px;color:var(--mute);font-size:14px}
 #out{background:var(--bg);color:var(--ink)}#out>p{padding:0 16px 6px;color:var(--mute);font-size:14px;min-height:28px}
 .spd{padding-bottom:0}.spd button{font-weight:400;font-size:14px;color:var(--mute);min-height:40px}
@@ -386,7 +390,18 @@ async function where(f){
   return null;
 }
 const sm9=new WeakMap(),tiny9=async(i,w,h)=>{const k=Math.min(1,560/Math.min(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);const b=await new Promise(q=>c.toBlob(q,'image/jpeg',.78));c.width=c.height=0;return b};
+// 되는 기기에서는 사진 줄이기를 일꾼(Worker) 여럿이 나눠 한다. 사진 방향을 제대로 읽는지 먼저 시험해 보고 쓴다
+const TURN9='/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDABsSFBcUERsXFhceHBsgKEIrKCUlKFE6PTBCYFVlZF9VXVtqeJmBanGQc1tdhbWGkJ6jq62rZ4C8ybqmx5moq6T/2wBDARweHigjKE4rK06kbl1upKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKT/wAARCAAIABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCvRRRWB6h//9k=',crew9=(()=>{let ok=null;const free=[],wait=[],job=new Map();let id=0;
+  const code=`const T=async(b,w,h,k,q)=>{const c=new OffscreenCanvas(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(b,0,0,c.width,c.height);return[c,await c.convertToBlob({type:'image/jpeg',quality:q})]};
+onmessage=async({data:{n,f,s}})=>{try{const b=await createImageBitmap(f);if(s===0){postMessage({n,w:b.width,h:b.height});return}const w=b.width,h=b.height,[c,o]=await T(b,w,h,Math.min(1,1280/Math.max(w,h)),.82);b.close();const t=s===1?(await T(c,c.width,c.height,Math.min(1,560/Math.min(c.width,c.height)),.78))[1]:null,u=await o.arrayBuffer();if(u.byteLength<200||o.type!=='image/jpeg')throw 0;postMessage({n,u,t},[u])}catch(e){postMessage({n,bad:1})}}`;
+  const run=()=>{while(free.length&&wait.length){const w=free.pop(),[m,ok1]=wait.shift();job.set(m.n,[w,ok1]);w.postMessage(m)}};
+  const ask=m=>new Promise(q=>{wait.push([{...m,n:++id},q]);run()});
+  const start=async()=>{if(!self.OffscreenCanvas||!self.createImageBitmap)return false;const u=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+    for(let i=0;i<Math.min(4,Math.max(2,(navigator.hardwareConcurrency||4)-1));i++){const w=new Worker(u);w.onmessage=({data})=>{const j=job.get(data.n);job.delete(data.n);free.push(w);j?.[1](data);run()};w.onerror=()=>{for(const [n,[v,q]] of job)if(v===w){job.delete(n);q({bad:1})}};free.push(w)}
+    const t=Uint8Array.from(atob(TURN9),c=>c.charCodeAt(0)),d=await Promise.race([ask({f:new Blob([t],{type:'image/jpeg'}),s:0}),new Promise(q=>setTimeout(q,2500,{bad:1}))]);return !d.bad&&d.w===8&&d.h===16};
+  return{size:()=>free.length+job.size,go:async(f,s)=>{ok??=start().catch(()=>false);if(!await ok)return null;const d=await ask({f,s});return d.bad?null:d}}})();
 async function shrink(f){
+  const fast=await crew9.go(f,album?1:2);if(fast){if(album&&fast.t)sm9.set(fast.u,fast.t);return fast.u}
   const u=URL.createObjectURL(f),i=new Image();
   try{
     i.src=u;await i.decode();
@@ -493,14 +508,14 @@ function draw(){
     if(left.length){const g=grid(left,m,T.length?9:12,m+'rest',!!T.length);s.append(m&&!T.length&&a.length>1?mk('div',{className:'hero'},g,pen9(m)):g)}
     return s}));
   $('how').hidden=ph.length>0;$('play').hidden=$('wipe').hidden=!ph.length;face();
-  const o9=odds().length;$('oddGo').hidden=!o9;$('oddGo').lastElementChild.textContent=`날짜 이상한 사진 ${o9}`;$('binGo').hidden=!bin.length;$('binGo').lastElementChild.textContent=`휴지통 ${bin.length}`;$('lead').hidden=ph.length>0;$('halt').hidden=!asking;
+  const o9=odds().length;$('oddGo').hidden=!o9;$('oddGo').lastElementChild.textContent=`날짜 이상한 사진 ${o9}`;$('binGo').hidden=!bin.length;$('binGo').lastElementChild.textContent=`휴지통 ${bin.length}`;$('lead').hidden=ph.length>0;$('halt').hidden=!asking;mark9();
 }
 const opened=new Set();
 function grid(a,m,max,key,flat){
   const cut=a.length>max&&!opened.has(key);
   return mk('div',{className:'grid'+(flat?' flat':'')},...(cut?a.slice(0,max):a).map((p,i)=>{const b=mk('button',{},mk('img',{src:src(p),alt:'',loading:'lazy'}));
-      b.setAttribute('aria-label',`${name(m)} 사진 ${i+1} 크게 보기`);b.onclick=()=>show(a,i);
-    if(cut&&i===max-1){b.className='more';b.dataset.n='+'+(a.length-max+1);b.setAttribute('aria-label',`나머지 ${a.length-max+1}장 펼치기`);b.onclick=()=>{opened.add(key);draw()}}
+      b.p=p;b.setAttribute('aria-label',`${name(m)} 사진 ${i+1} 크게 보기`);b.onclick=()=>show(a,i);
+    if(cut&&i===max-1){b.p=null;b.className='more';b.dataset.n='+'+(a.length-max+1);b.setAttribute('aria-label',`나머지 ${a.length-max+1}장 펼치기`);b.onclick=()=>{opened.add(key);draw()}}
     return b}))}
 
 // ── 소주제 ──
@@ -737,7 +752,7 @@ function story(m,a,s){
   const first=a[0]&&day9(a[0]),hero=Math.max(0,T.findIndex(t=>t.days.includes(first)));
   T.forEach((t,ti)=>{
     const list=lead(a.filter(p=>t.days.includes(day9(p))),t.img,t.ai);if(ti===hero&&a[0]&&list[0]!==a[0])list.splice(0,list.length,a[0],...list.filter(p=>p!==a[0]));if(!list.length)return;
-    const pic=mk('button',{className:'post'},mk('img',{src:src(list[0],1),alt:''}));pic.setAttribute('aria-label',(t.title||'소주제')+' 사진 크게 보기');pic.onclick=()=>show(list,0);
+    const pic=mk('button',{className:'post'},mk('img',{src:src(list[0],1),alt:''}));pic.setAttribute('aria-label',(t.title||'소주제')+' 사진 크게 보기');pic.p=list[0];pic.onclick=()=>show(list,0);
     const big=ti===hero,box=mk('article',{className:'topic'},big?mk('div',{className:'hero'},pic,pen9(m)):grid(list,m,3,m+t.days[0],true)),put=k=>v=>{if(!t.mine&&!t.tmp&&t.title)t.was=t.title;t[k]=v;if(!t.mine)t.my={};t.mine=1;if(t.my)t.my[k]=1;delete t.tmp;keep(m)};
     // 글을 모두 지우고 나가면 소주제가 사라진다
     const gone=()=>setTimeout(()=>{if(!t.title&&!t.place&&!t.line&&!box.contains(document.activeElement)&&(notes['t'+m]||[]).includes(t)){notes['t'+m]=notes['t'+m].filter(x=>x!==t);keep(m);draw()}},200);
@@ -861,10 +876,10 @@ async function add(fs,zip){
   if(!fs.length||busy)return;
   busy=true;$('files').disabled=$('zip').disabled=true;$('prog').hidden=false;let ok=0,old=0,bad=0,dup=0,gps=0,out=0,n=0,told=0;const into={},back={};
   if(!guest)loadLib().catch(()=>{});const t0=Date.now();let at9=0;
-  await Promise.all([0,1,2].map(async()=>{while(at9<fs.length){const get=fs[at9++];
+  await Promise.all([0,1,2,3].map(async()=>{while(at9<fs.length){const get=fs[at9++];
     n++;say(`${fs.length}장 중 ${n}장째 정리하고 있어요.${n>12?eta((Date.now()-t0)/n*(fs.length-n)):''}`);if(!mute9)$('prog').value=n/fs.length;if(n===6||n%(fs.length>200?60:15)===0)redraw();
     try{
-      const f=await get(),own=f.size<5e6&&/jpe?g$/i.test(f.name||'')?get61(await f.arrayBuffer()):null;
+      const f=await get(),own=f.size<5e6&&/jpe?g$/i.test(f.name||'')&&new TextDecoder('latin1').decode(await f.slice(0,66000).arrayBuffer()).includes('RCP1')?get61(await f.arrayBuffer()):null;
       if(own){told++;const {q}=own,m=q.m;if(own.f!==undefined)faces[q.id]=own.f;if(own.k!==undefined)look[q.id]=own.k;
         if(own.h!==undefined&&!notes.mine?.[m]){notes[m]=own.h;if(own.hl!==undefined)notes['l'+m]=own.hl;if(own.hm)(notes.mine??={})[m]=1}
         if(own.v&&!notes['v'+m])notes['v'+m]=q.id;
@@ -874,7 +889,7 @@ async function add(fs,zip){
       const d=await taken(f);
       const id=[d,f.size,d&&!d.endsWith(' 12:00:00')?'':f.name].join('|');
       if(zip&&notes.gone?.includes(id)){out++;continue}const old1=bin.find(p=>p.id===id);if(old1){bring([old1]);ok++;continue}const had=ph.find(p=>p.id===id);if(had){dup++;if(!had.gps){const g=await where(f);if(g){had.gps=g;gps++;await save(had)}}continue}
-      const p={id,d,m:d?+d.slice(5,7):0,gps:await where(f),buf:await shrink(f)};
+      const p={id,d,m:d?+d.slice(5,7):0,gps:album?null:await where(f),buf:await shrink(f)};
       ph.push(p);await save(p);ok++;into[p.m]=(into[p.m]||0)+1;if(!p.d||off9(p))old++;
     }catch(x){bad++}
   }}));
@@ -893,7 +908,7 @@ $('allGet').onclick=async()=>{
   const l=ph.slice().sort((a,b)=>(key9(a)||'9')<(key9(b)||'9')?-1:1),got=[],t0=Date.now();let n=0,bad=0;
   try{
     say(`사진 ${l.length}장을 담고 있어요.`);
-    await each9(l,8,async(p,i)=>{
+    await each9(l,album?14:8,async(p,i)=>{
       for(let k=0;k<3&&!got[i];k++)try{got[i]=put61(stamp9(await buf9(p),p,true),p)}catch(e){await wait9(500*(k+1))}
       if(!got[i])bad++;if(++n%10===0){say(`사진 ${l.length}장 중 ${n}장 담았어요.${n>20?eta((Date.now()-t0)/n*(l.length-n)):''}`);await new Promise(q=>setTimeout(q))}
     });
@@ -1033,7 +1048,7 @@ function paint(){
   $('big').src=src(p,1);$('view').style.setProperty('--im',`url("${src(p)}")`);
   $('big').alt=name(p.m)+' 사진';
   $('cap').textContent=p.d?`${+day9(p).slice(5,7)}월 ${+day9(p).slice(8,10)}일`:name(p.m);
-  if(album){$('cap').textContent+=p.who?` · ${p.who}`:'';$('del').hidden=!(p.mine||role9===2);$('del').lastElementChild.textContent='빼기';ask61=null}
+  if(album){$('cap').textContent+=p.who?` · ${p.who}`:'';$('del').hidden=!(p.mine||role9===2);}
   $('mvS').value=p.m||'';$('rep').disabled=!p.m;$('rep').setAttribute('aria-pressed',!!p.m&&of(p.m)[0]===p);$('rep').setAttribute('aria-label',`${name(p.m)} 대표 사진으로 쓰기`);
   $('cover').setAttribute('aria-pressed',on);$('cover').setAttribute('aria-label',on?'즐겨찾기에서 빼기':'즐겨찾기에 넣기');if(album){$('cover').firstElementChild.innerHTML=starSvg(p.n||0,p.my);$('cover').setAttribute('aria-pressed',!!p.my);$('cover').setAttribute('aria-label',`${p.my?'내 별 빼기':'별 누르기'}, 지금 ${p.n||0}개`)}
 }
@@ -1078,20 +1093,20 @@ $('turn').onclick=async()=>{
   }catch(e){}
   turning=false;
 };
-$('del').onclick=async()=>{stop();const p=list[at];if(album&&!await pull61(p))return;if(album)ph=ph.filter(q=>q!==p);else drop([p]);list=list.filter(q=>q!==p);
+$('del').onclick=()=>{stop();const p=list[at];drop([p]);list=list.filter(q=>q!==p);
   if(!list.length)return $('view').close();at%=list.length;paint()};
 // ── 휴지통 ── 뺀 사진은 7일 보관한 뒤 지운다
 const WEEK=6048e5;let bin=[];
 const keepGone=()=>tx('n',s=>s.put(notes.gone,'gone'));
 function drop(a){
-  ph=ph.filter(p=>!a.includes(p));for(const p of a){p.out=Date.now();save(p)}bin.push(...a);
+  ph=ph.filter(p=>!a.includes(p));for(const p of a){p.out=Date.now();save(p)}bin.push(...a);if(album)return move61(a,'bin');
   notes.gone=[...new Set([...(notes.gone||[]),...a.map(p=>p.id)])];keepGone();
 }
 function bring(a){
-  bin=bin.filter(p=>!a.includes(p));for(const p of a){p.out=0;save(p)}ph.push(...a);
+  bin=bin.filter(p=>!a.includes(p));for(const p of a){p.out=0;save(p)}ph.push(...a);if(album)return move61(a,'ok');
   const ids=a.map(p=>p.id);notes.gone=(notes.gone||[]).filter(x=>!ids.includes(x));keepGone();
 }
-function burn(a){bin=bin.filter(p=>!a.includes(p));for(const p of a){if(p.a)trash9.push(p.a);tx('p',s=>s.delete(p.id));if(urls.has(p.id)){URL.revokeObjectURL(urls.get(p.id));urls.delete(p.id)}}}
+function burn(a){bin=bin.filter(p=>!a.includes(p));if(album)return a.length&&move61(a,'gone');for(const p of a){if(p.a)trash9.push(p.a);tx('p',s=>s.delete(p.id));if(urls.has(p.id)){URL.revokeObjectURL(urls.get(p.id));urls.delete(p.id)}}}
 const armed=(b,t,f)=>{const o=b.textContent;let k=0;b.onclick=()=>{if(k){clearTimeout(k);k=0;b.textContent=o;f()}else{b.textContent=t;k=setTimeout(()=>{k=0;b.textContent=o},4000)}}};
 let binPick=new Set();
 function binDraw(){
@@ -1101,6 +1116,24 @@ function binDraw(){
     const d=Math.max(1,Math.ceil((p.out+WEEK-Date.now())/864e5)),b=mk('button',{className:'ph'},mk('img',{src:src(p),alt:'',loading:'lazy'}),mk('span',{textContent:d+'일'}));
     b.setAttribute('aria-label',`뺀 사진 ${i+1}, ${d}일 뒤 지워짐`);b.setAttribute('aria-pressed',binPick.has(p));b.onclick=()=>{binPick.has(p)?binPick.delete(p):binPick.add(p);binDraw()};return mk('div',{},b)}));
 }
+// ── 여러 장 고르기 ── 사진을 꾹 누르면 시작하고, 누를 때마다 고르거나 푼다
+let pick9=null,hold9=0,held9=false,undo9=0;
+const mine9p=p=>!album||p.mine||role9===2;
+function mark9(){
+  if(pick9){const live=new Set(ph);for(const p of pick9)if(!live.has(p))pick9.delete(p)}
+  document.body.classList.toggle('picking',!!pick9);for(const b of $('months').querySelectorAll('button'))if(b.p){const on=!!pick9?.has(b.p);b.classList.toggle('sel',on);if(pick9)b.setAttribute('aria-pressed',on);else b.removeAttribute('aria-pressed')}
+  if(!pick9)return;clearTimeout(undo9);const n=pick9.size,no=[...pick9].filter(p=>!mine9p(p)).length;$('pk').hidden=false;$('pkN').textContent=no?`${n}장 (친구 사진 ${no}장은 못 빼요)`:n?`${n}장`:'사진을 눌러 고르세요';$('pkD').textContent='빼기';$('pkD').hidden=false;$('pkD').disabled=n===no;$('pkX').textContent='취소';
+}
+const stop9=()=>{pick9=null;$('pk').hidden=true;mark9()};
+$('months').addEventListener('pointerdown',e=>{const b=e.target.closest('button');held9=false;clearTimeout(hold9);if(!b?.p||pick9||busy||e.button)return;const x=e.clientX,y=e.clientY,off=()=>{clearTimeout(hold9);removeEventListener('pointermove',mv);removeEventListener('pointerup',off);removeEventListener('pointercancel',off)},mv=q=>{if(Math.hypot(q.clientX-x,q.clientY-y)>10)off()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',off);addEventListener('pointercancel',off);
+  hold9=setTimeout(()=>{off();held9=true;pick9=new Set([b.p]);navigator.vibrate?.(12);mark9()},420)});
+$('months').addEventListener('contextmenu',e=>{if(e.target.closest('button')?.p)e.preventDefault()});
+$('months').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(held9){held9=false;e.stopPropagation();e.preventDefault();return}
+  if(pick9&&b.p){e.stopPropagation();e.preventDefault();pick9.has(b.p)?pick9.delete(b.p):pick9.add(b.p);mark9()}},true);
+$('pkX').onclick=()=>{if($('pkX').textContent==='되돌리기'){const a=$('pk').gone||[];bring(a.filter(p=>bin.includes(p)));clearTimeout(undo9);stop9();draw();return}stop9()};
+$('pkD').onclick=()=>{const a=[...pick9].filter(mine9p);if(!a.length)return;const y=scrollY;drop(a);pick9=null;draw();scrollTo(0,y);$('pk').gone=a;$('pkN').textContent=`${a.length}장을 휴지통에 넣었어요`;$('pkD').hidden=true;$('pkX').textContent='되돌리기';undo9=setTimeout(()=>{$('pk').hidden=true},6000)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pick9)stop9()});
 // ── 날짜가 이상한 사진 ── 연도가 다르거나 날짜가 없는 사진을 카메라에 적힌 날짜별로 모아 달을 바꾼다
 // 한 번 정한 달은 기억한다(ok). 전에 옮겨 둔 사진도 정한 것으로 본다
 const set9=p=>!!p.m&&(!!p.ok||(p.d?p.m!==+p.d.slice(5,7):true));
@@ -1258,7 +1291,8 @@ $('favGo').onclick=()=>{pickd=new Set();favDraw();$('fav').showModal()};$('favX'
 const chosen=()=>pickd.size?favs().filter(p=>pickd.has(p)):favs();
 // 저장: 한 장이면 JPG, 여러 장이면 ZIP 하나
 const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
-const crc=u=>{let c=~0;for(const b of u)c=crcT[(c^b)&255]^(c>>>8);return~c>>>0};
+const crcS=(()=>{const T=[Int32Array.from(crcT)];for(let k=1;k<8;k++){T[k]=new Int32Array(256);for(let i=0;i<256;i++)T[k][i]=T[k-1][i]>>>8^T[0][T[k-1][i]&255]}return T})();
+const crc=u=>{const [a,b,d,e,f,g,h,i]=crcS;let c=-1,k=0;for(const n=u.length-7;k<n;k+=8){c^=u[k]|u[k+1]<<8|u[k+2]<<16|u[k+3]<<24;c=i[c&255]^h[c>>>8&255]^g[c>>>16&255]^f[c>>>24]^e[u[k+4]]^d[u[k+5]]^b[u[k+6]]^a[u[k+7]]}for(;k<u.length;k++)c=a[(c^u[k])&255]^c>>>8;return~c>>>0};
 function pack(files){
   const out=[],dir=[],now=new Date();let off=0,dl=0;
   for(const [n,u,t=now] of files){
@@ -1284,7 +1318,7 @@ const down9={save:async({filename,data})=>{
   if(matchMedia('(pointer:coarse)').matches&&!/zip$/.test(filename)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e?.name==='AbortError')throw{code:'declined'}}
   const a=mk('a',{href:URL.createObjectURL(f),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }};
-const VER='v12311790';
+const VER='v12311920';
 if(window.SOLO||album)(async()=>{try{const t=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='(v\d+)'/)?.[1];if(v&&v>VER&&!busy&&!(album&&sending9)&&!location.search.includes(v))location.replace(location.pathname+'?'+v)}catch(e){}})();
 if(window.SOLO){$('keep').textContent=$('keep').dataset.solo;navigator.storage?.persist?.().catch(()=>{})}
 (async()=>{if(guest&&!album)return;try{dl=window.SOLO||album?down9:await window.claude?.use('downloads');if(dl)$('getAll').hidden=$('mixGet').hidden=false;face()}catch(e){}state9({d:!!dl})})();
@@ -1394,7 +1428,7 @@ async function fill9(x,list,X,Y,W,H){
   const im=got9,G=10,n=im.length,key=list.map((p,i)=>p.id+rank[i]).join()+Math.round(H);let got=memo9.get(key); // 미리 본 배치 그대로 저장한다
   if(!got){let low=1e9;
     for(const [name,plan] of Object.entries(PLAN9)){if(name==='even'?n>3&&last9.length&&last9.includes(name):n<4||last9.includes(name))continue;
-      for(let k=0;k<260;k++){
+      for(let k=0;k<150;k++){
         const h=best?bigs[Math.floor(Math.random()*bigs.length)]:Math.floor(Math.random()*Math.min(3,n)),c=plan([im[h],...shuffle(im.filter((_,i)=>i!==h))],W+G,H+G),avg=(name==='even'?W*H:W*H-c[0][3]*c[0][4])/(name==='even'?n:n-1);let bad=0;
         c.forEach(([i,,,w,h],k)=>{const q=Math.log(w/h*i.naturalHeight/i.naturalWidth);bad+=q*q*(k||name==='even'?1:1.6)+((k||name==='even')&&(w*h<avg*.55||w*h>avg*1.9)?.5:0)});
         const A=c.map(([i,,,w,h])=>[rank[im.indexOf(i)],w*h]);for(const [a,u] of A)for(const [b,v] of A)if(a>b&&u<v)bad+=.3*Math.min(1,v/u-1)*(a-b);
@@ -1453,13 +1487,16 @@ $('outGo').onclick=async()=>{
   const job=++making,l=sheets9();$('cards').replaceChildren();deck=[];last9=[];ready9=false;spd();$('out').showModal();for(const b of ['o1','oa','og','ov'])$(b).disabled=true;
   $('o1').hidden=$('oa').hidden=!dl;$('og').hidden=false;$('ov').hidden=!dl||!self.MediaRecorder||!HTMLCanvasElement.prototype.captureStream;
   await document.fonts.ready;
-  words9=await wordPics();if(job!==making)return;
   if(!noLib&&!busy&&ph.some(wait)){if(!counting)count();while(job===making&&counting){note9(`사람 나온 사진을 먼저 고르려고 살펴보고 있어요. ${ph.filter(wait).length}장 남았어요.`);await new Promise(q=>setTimeout(q,400))}if(job!==making)return}
+  const early=()=>{if(album)(async()=>{for(const m of [...new Set(l.map(x=>x[0]))].filter(m=>m&&m<13)){if(job!==making)return;await Promise.all(choose(m,PAGE9*2).map(p=>draw9(p,p===of(m)[0]).catch(()=>{})))}})()};
+  let n=0,tail=Promise.resolve();const bake=[];
   for(const [i,[m,part]] of l.entries()){
-    note9(`카드를 만들고 있어요. ${l.length}장 중 ${i+1}장째예요.`);
-    let b,small;try{const c=await card(m,part);small=document.createElement('canvas');small.width=540;small.height=960;const y=small.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,0,0,540,960);if(m!==13)await foot9(c.getContext('2d'),m?(m-1+part*.5)/11.5:0,deck.length);b=await jpg(c);c.width=c.height=0}catch(e){continue}if(job!==making)return;
-    deck.push({m,part,b,small});if(deck.length===1)film9(job);const im=mk('img',{src:URL.createObjectURL(b),alt:m?m===13?'마지막 카드':m+'월 카드'+(part?' 두 번째':''):'표지 카드'});$('cards').append(im);
+    if(i)note9(`카드를 만들고 있어요. ${l.length}장 중 ${i+1}장째예요.`);else note9('카드를 만들고 있어요.');
+    let c,small;try{c=await card(m,part);small=document.createElement('canvas');small.width=540;small.height=960;const y=small.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,0,0,540,960);if(m!==13)await foot9(c.getContext('2d'),m?(m-1+part*.5)/11.5:0,n)}catch(e){continue}if(job!==making)return;if(!n++)early();
+    const hot=jpg(c),was=tail;tail=(async()=>{const b=await hot;c.width=c.height=0;await was;if(!b||job!==making)return;
+      deck.push({m,part,b,small});if(deck.length===1)film9(job);$('cards').append(mk('img',{src:URL.createObjectURL(b),alt:m?m===13?'마지막 카드':m+'월 카드'+(part?' 두 번째':''):'표지 카드'}))})();bake.push(tail);if(bake.length>2)await bake.shift();
   }
+  await tail;words9=await wordPics();if(job!==making)return;
   for(const b of ['o1','oa','og','ov'])$(b).disabled=false;ready9=true;note9(dl?'GIF 미리보기예요. 옆으로 밀면 카드가 나와요.':'카드를 꾹 누르면 사진에 저장할 수 있어요. GIF는 아래 버튼을 누르면 만들어요.');
 };
 const spd=()=>{$('sp').textContent='사진 '+SNAME[ps9];$('ss').textContent='말·양 '+SNAME[ss9];$('sp').setAttribute('aria-label',`사진 넘어가는 속도 ${SNAME[ps9]}, 누르면 바뀌어요`);$('ss').setAttribute('aria-label',`말과 양 달리는 속도 ${SNAME[ss9]}, 누르면 바뀌어요`)};
@@ -1545,10 +1582,35 @@ function dith9(px,pal,W){
     [a,b]=[b,a];b.fill(0)}
   return out;
 }
+// 색이 새로 시작하는 장면부터 다음 새 장면 전까지가 한 묶음이라, 묶음끼리는 따로 구워 이어 붙여도 결과가 같다. 못 쓰는 기기면 false를 주고 예전 방식으로 만든다
+async function gif61(job){
+  if(!self.Worker)return false;const W=540,H=960,U='https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js';
+  const code=`import{GIFEncoder,quantize,applyPalette}from'${U}';const dith9=${dith9.toString()};const W=${W},H=${H};postMessage({up:1});
+onmessage=({data:{n,F}})=>{try{const g=GIFEncoder({auto:false,initialCapacity:1<<20});let pal,prev;if(!n)g.writeHeader();F.forEach(({b,TOP,fresh,dith,delay,last},k)=>{const px=new Uint8ClampedArray(b);if(fresh)pal=quantize(px,255);let ix=dith?dith9(px,pal,W):applyPalette(px,pal);
+if(!fresh){const a=new Uint32Array(px.buffer),c=new Uint32Array(prev.buffer,prev.byteOffset,a.length),all=new Uint8Array(W*H).fill(255);for(let i=0;i<a.length;i++)if(a[i]!==c[i])all[TOP*W+i]=ix[i];ix=all}
+prev=fresh&&!last?px.slice(885*W*4):px;const full=pal.slice();while(full.length<256)full.push([0,0,0]);g.writeFrame(ix,W,H,{palette:full,delay,transparent:!fresh,transparentIndex:255,dispose:1,repeat:0,first:!n&&!k})});const u=g.bytes();postMessage({n,u},[u.buffer])}catch(e){postMessage({n,bad:String(e)})}}`;
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'})),team=[];
+  try{
+    const size=Math.min(4,Math.max(2,(navigator.hardwareConcurrency||4)-1));
+    for(let i=0;i<size;i++){const w=new Worker(url,{type:'module'});team.push(w)}
+    await Promise.all(team.map(w=>new Promise((ok,no)=>{const t=setTimeout(no,9000,Error('worker'));w.onerror=e=>{clearTimeout(t);no(Error('worker'))};w.onmessage=()=>{clearTimeout(t);ok()}})));
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true}),L=await herd9();x.imageSmoothingQuality='high';const imgs=deck.map(d=>d.small),list=reel(deck.length,true),out=[],free=team.slice(),q=[];let fail=null,left=0,wake=()=>{};
+    for(const w of team){w.onmessage=({data})=>{if(data.bad)fail=Error(data.bad);out[data.n]=data.u;left--;free.push(w);wake()};w.onerror=()=>{fail=Error('worker');wake()}}
+    let g=[],n=0,t9=0;const send=async()=>{if(!g.length)return;while(!free.length&&!fail)await new Promise(r=>wake=r);if(fail)throw fail;left++;free.pop().postMessage({n:n++,F:g},g.map(f=>f.b));g=[]};
+    for(const [k,[at,ms,fresh,e9]] of list.entries()){
+      if(job!==making)return true;const whole=fresh===2,key=!!fresh&&!whole;if(key)await send();if(k%8===0){note9(`GIF를 만들고 있어요. ${Math.round(k/list.length*100)}%`);await new Promise(r=>setTimeout(r))}
+      const TOP=whole?0:885;pan9(x,W,H,at,imgs,L,t9,e9);const y=key?0:TOP;g.push({b:x.getImageData(0,y,W,H-y).data.buffer,TOP,fresh:key,dith:key&&Number.isInteger(at),delay:ms,last:at===imgs.length-1});t9+=ms;
+    }
+    await send();while(left&&!fail)await new Promise(r=>wake=r);if(fail)throw fail;if(job!==making)return true;
+    const b=new Blob([...out,new Uint8Array([59])],{type:'image/gif'}),mb=(b.size/1048576).toFixed(1);
+    if(!dl)return false;const ok=await give(`${Y}_moment.gif`,b);note9(ok?`GIF를 저장했어요. (${mb}MB)`:'저장하지 않았어요.');return true;
+  }finally{for(const w of team)w.terminate();URL.revokeObjectURL(url)}
+}
 $('og').onclick=async()=>{
   if(filming||!deck.length)return;const job=making;for(const b of ['o1','oa','og','ov','sp','ss'])$(b).disabled=true;
   try{
     note9('GIF를 만들고 있어요.');
+    if(await gif61(job).catch(e=>{console.warn(e);return false}))return;if(job!==making)return;
     const {GIFEncoder,quantize,applyPalette}=await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
     const W=540,H=960,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true}),gif=GIFEncoder(),L=await herd9();
     x.imageSmoothingQuality='high';const imgs=deck.map(d=>d.small);
@@ -1601,7 +1663,7 @@ $('logo').onclick=()=>scrollTo({top:0,behavior:calm()});
 addEventListener('scroll',()=>$('top').classList.toggle('on',scrollY>$('hi').offsetTop+$('hi').offsetHeight-60),{passive:true});
 draw();state9();
 // ── 공동 앨범 ── 사진과 목록은 Supabase에 있고, 비밀번호는 저장소가 확인한다
-let pw9='',role9=0,ask61=null,told9=false;
+let pw9='',role9=0,told9=false;
 const ls9=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){}return v||''};
 let meKey='';const me9=()=>meKey=meKey||ls9('alMe')||ls9('alMe',[...crypto.getRandomValues(new Uint8Array(18))].map(b=>b.toString(16).padStart(2,'0')).join(''));
 const call9=(path,o)=>fetch(album.url+path,{...o,headers:{apikey:album.key,...o.headers}});
@@ -1622,7 +1684,7 @@ async function notes61(){const now=shot61();for(const k of new Set([...Object.ke
 function keep61(){if(!role9||mute9||sending9)return;clearTimeout(dirty9);dirty9=setTimeout(async function go(){if(sending9){dirty9=setTimeout(go,1500);return}const me=dirty9;try{await notes61()}catch(e){console.warn(String(e?.message||e));say('글을 저장하지 못했어요. 인터넷을 확인하고 다시 고쳐 주세요.')}if(dirty9===me)dirty9=0},900)}
 function take9(o){
   role9=o.role;document.body.classList.toggle('own',role9===2);const have=new Map(ph.filter(p=>p.buf).map(p=>[p.id,p]));for(const p of o.photos)have.delete(p.id);
-  ph=[...o.photos.map(p=>({...p,out:0})),...have.values()];const w=o.words||{};notes=w.notes||{};faces=w.faces||{};look=w.look||{};for(const p of ph)if(p.a){p.m0=p.my=!!p.my;if(p.n===undefined)p.n=p.fav?1:0}memo9.clear();was61=shot61();
+  ph=[...o.photos.map(p=>({...p,out:0})),...have.values()];bin=(o.bin||[]).map(p=>({...p}));const w=o.words||{};notes=w.notes||{};faces=w.faces||{};look=w.look||{};for(const p of ph)if(p.a){p.m0=p.my=!!p.my;if(p.n===undefined)p.n=p.fav?1:0}memo9.clear();was61=shot61();
 }
 const wait61=()=>ph.filter(p=>p.buf&&!p.a);
 const alSay=t=>say(t,1);
@@ -1676,18 +1738,19 @@ async function send9(prod,total=0){
 }
 $('alUp').onclick=()=>send9();
 $('alO').onclick=()=>{if(busy||sending9)return;try{localStorage.removeItem('gw9')}catch(e){}location.reload()};
-// 내가 올린 사진만 뺀다(주인은 모두). 한 번 더 눌러야 빠진다
-async function pull61(p){
-  const t=$('del').lastElementChild;if(ask61!==p){ask61=p;t.textContent='정말 빼기';setTimeout(()=>{if(ask61===p){ask61=null;t.textContent='빼기'}},4000);return false}ask61=null;
-  if(!p.a)return true;t.textContent='빼는 중';
-  try{if(!await rpc9('album_remove',{p_pw:pw9,p_me:me9(),p_ids:[p.a]}))throw 0;call9('/storage/v1/object/album',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({prefixes:[p.a+'.jpg',p.a+'_s.jpg']})}).catch(()=>{});return true}
-  catch(e){t.textContent='못 뺐어요';return false}
+// 휴지통도 앨범에 같이 있다. 올린 사람과 주인에게만 보이고, 7일이 지나면 지운다
+let moving9=0,line61=Promise.resolve();
+function move61(a,to){
+  const ids=a.map(p=>p.a).filter(Boolean);if(!ids.length)return;moving9++;
+  line61=line61.then(async()=>{await rpc9('album_move',{p_pw:pw9,p_me:me9(),p_ids:ids,p_to:to});
+    if(to==='gone')for(let i=0;i<ids.length;i+=200)await call9('/storage/v1/object/album',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({prefixes:ids.slice(i,i+200).flatMap(x=>[x+'.jpg',x+'_s.jpg'])})}).catch(()=>{});
+  }).catch(async e=>{console.warn(String(e?.message||e));say('휴지통에 저장하지 못했어요. 인터넷을 확인하고 다시 해 주세요.');try{take9(await rpc9('album_open',{p_pw:pw9,p_me:me9()}));draw()}catch(x){}}).finally(()=>{moving9--});
 }
 // 친구가 그사이 올린 사진, 별, 글을 30초마다, 그리고 다시 돌아왔을 때 가져온다
 let seen61=Date.now(),last61='';
 async function pull9b(){
-  if(document.hidden||!pw9||busy||sending9||dirty9||star9||document.activeElement?.isContentEditable||document.querySelector('dialog[open]')||$('menu').open||Date.now()-seen61<9000)return;seen61=Date.now();
-  try{const o=await rpc9('album_open',{p_pw:pw9,p_me:me9()}),t=JSON.stringify(o);if(!o.role||t===last61||dirty9||star9||busy||sending9||document.activeElement?.isContentEditable||document.querySelector('dialog[open]'))return;last61=t;const y=scrollY;take9(o);draw();scrollTo(0,y)}catch(e){}
+  if(document.hidden||!pw9||busy||sending9||dirty9||star9||moving9||pick9||document.activeElement?.isContentEditable||document.querySelector('dialog[open]')||$('menu').open||Date.now()-seen61<9000)return;seen61=Date.now();
+  try{const o=await rpc9('album_open',{p_pw:pw9,p_me:me9()}),t=JSON.stringify(o);if(!o.role||t===last61||dirty9||star9||moving9||pick9||busy||sending9||document.activeElement?.isContentEditable||document.querySelector('dialog[open]'))return;last61=t;const y=scrollY;take9(o);draw();scrollTo(0,y)}catch(e){}
 }
 if(album){document.addEventListener('visibilitychange',pull9b);setInterval(pull9b,30000)}
 // ── 친구가 보는 화면 ── 사진 목록과 글은 album.json에 비밀번호로 잠겨 있다
