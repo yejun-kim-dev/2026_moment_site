@@ -105,10 +105,12 @@ progress{width:100%;height:8px;accent-color:var(--hot)}
 <button id="binGo" class="opt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7"/></svg><span>휴지통</span></button>
 <p class="gt" data-for="allGet">저장</p>
 <button id="allGet" class="opt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.800L12 15.200l4.500-4.400M5 19.500h14"/></svg>사진 전부 저장</button>
+<button id="alO" class="opt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.6-4 3.500-6 7.500-6s6.900 2 7.500 6"/></svg><span></span></button>
 </div></details>
 </div>
 <progress id="prog" max="1" value="0" hidden aria-label="사진 정리 진행"></progress>
 <div id="now"><p id="msg" role="status"></p><button id="halt" class="txt" hidden>멈추기</button></div>
+<div id="alM" hidden><label for="alMs" id="alMt"></label><select id="alMs"></select></div><button id="alUp" class="txt" hidden>다시 올리기</button>
 <div id="cl" hidden><p id="clT"></p><button id="clGo" class="main" hidden>서버에 저장</button></div>
 <style>#cl{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:10px 10px 10px 16px;margin:0 0 14px;font-size:15px;line-height:1.4}#cl[hidden]{display:none}#clT{flex:1;margin:0}#clGo{flex:none;font-size:15px;min-height:44px;padding:0 16px}</style>
 <div id="cal"></div>
@@ -216,8 +218,7 @@ dialog[open]{display:flex;flex-direction:column}
 </dialog>
 <style>
 .guest :is(#menu,#how,#lead,#end,#cl,#ping,#same,#mv,#foot,.pen,.head .ico,#wipe,#outGo,#favGo,#msg){display:none!important}.album #foot{display:block!important}.album #foot :is(#cover,#rep,#turn),.album #del[hidden]{display:none!important}.album #foot:has(#del[hidden]){visibility:hidden}.album #foot>div{grid-template-columns:1fr;width:96px}
-#alGo{position:fixed;z-index:7;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:0;background:none;border-radius:32px}#alGo svg{width:60px;height:60px;display:block;filter:drop-shadow(0 4px 10px #0006)}#alGo:hover .sh{transform:rotate(22deg)}
-#al{background:var(--bg);color:var(--ink)}#al .in{padding:4px 20px 24px;display:grid;gap:14px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}#al label.n{font-size:14px;color:var(--mute);display:grid;gap:6px}#al :is(input[type=text],select){font-size:17px;padding:13px 14px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);min-width:0;width:100%;box-sizing:border-box}#al .go{position:relative;overflow:hidden;display:grid;place-items:center;min-height:52px;border-radius:14px;background:#ffc94f;color:#1c1820;font-weight:700}#al .go.s{background:var(--soft);color:var(--ink)}#al .go input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer;width:100%;height:100%}#al [hidden]{display:none!important}#al progress{width:100%}#al p{margin:0;font-size:15px;line-height:1.5;min-height:24px;word-break:keep-all}
+.album #menu{display:block!important}.album #msg{display:block!important}.album:has(#gate) :is(#menu,#msg){display:none!important}#alM{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:15px}#alM[hidden]{display:none}#alM select{background:var(--soft);color:var(--ink);font-size:16px;min-height:44px;border:0;border-radius:10px;padding:0 10px}
 .guest:has(#gate) #cal,.guest:has(#gate) #play{display:none!important}
 #gate{display:grid;gap:10px;max-width:340px;margin:48px auto}#gate input{font-size:18px;padding:13px 14px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);min-width:0}#gate button{min-height:48px;background:#ffc94f;color:#1c1820;border-radius:14px}#gate p{min-height:24px;color:var(--mute);font-size:14px}
 #out{background:var(--bg);color:var(--ink)}#out>p{padding:0 16px 6px;color:var(--mute);font-size:14px;min-height:28px}
@@ -230,16 +231,6 @@ dialog[open]{display:flex;flex-direction:column}
 <p id="outN" role="status"></p><div id="cards" tabindex="0" aria-label="카드 미리보기"></div>
 <div class="ft spd"><button id="sp"></button><button id="ss"></button></div>
 <div class="ft"><button id="o1" aria-label="이 카드만 사진으로 저장">이 장</button><button id="oa" aria-label="카드 전부 사진으로 저장">전부</button><button id="og" aria-label="움직이는 GIF로 저장">GIF</button><button id="ov" aria-label="영상으로 저장">영상</button></div>
-</dialog>
-<button id="alGo" aria-label="사진 올리기" title="사진 올리기" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><g class="sh" fill="#ffc94f" stroke="#ffc94f"><path stroke-width="2" stroke-linejoin="round" d="M63.8 35.2L54.9 40.7L57.2 50.1L47.1 50.5L44.7 60.3L36.1 57.2L29.0 62.2L23.3 54.9L13.9 57.2L13.5 47.1L2.8 45.2L7.8 35.9L1.8 29.0L9.1 23.3L6.8 13.9L15.9 12.3L19.3 3.7L28.1 7.8L35.0 1.8L40.7 9.1L50.7 6.0L50.5 16.9L60.3 19.3L56.2 28.1z"/></g><path d="M34 23.500H21v18.500h22V33M21 38.500l6-6 5 5 3.500-3.500 7.500 7M41 17.500v10M36 22.500h10" fill="none" stroke="#1c1820" stroke-width="2.800" stroke-linejoin="miter" stroke-linecap="butt"/></svg></button>
-<dialog id="al" aria-labelledby="alT">
-<div class="hd"><h2 id="alT">사진 올리기</h2><button id="alX" class="ib" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="in"><label class="n">내 이름<input id="alW" type="text" maxlength="20" autocomplete="nickname" placeholder="사진에 같이 보여요"></label>
-<label class="go">사진 고르기<input id="alF" type="file" accept="image/*" multiple></label>
-<label class="go s" id="alZ" hidden>ZIP 불러오기 (주인만)<input id="alZf" type="file" accept=".zip,application/zip"></label>
-<label class="n" id="alM" hidden><span id="alMt"></span><select id="alMs"></select></label>
-<progress id="alP" max="1" value="0" hidden aria-label="올리는 정도"></progress><p id="alN" role="status"></p>
-<button id="alUp" class="go s" hidden>다시 올리기</button></div>
 </dialog>
 <dialog id="bin" aria-labelledby="binT">
 <div class="hd"><h2 id="binT">휴지통</h2><button id="binX" class="ib" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -323,7 +314,7 @@ addEventListener('hashchange',()=>{if(!album&&(location.hash==='#friends')!==gue
 let ph=[],notes={},db=null,list=[],at=0,timer=null,busy=false;
 const urls=new Map();
 const mk=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-const say=t=>{$('msg').textContent=t;if(album&&busy)$('alN').textContent=t};
+const say=t=>$('msg').textContent=t;
 
 const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('recap2026',1);
   r.onupgradeneeded=()=>{r.result.createObjectStore('p',{keyPath:'id'});r.result.createObjectStore('n')};
@@ -852,9 +843,9 @@ async function unzip(z){
   }
   return out;
 }
-$('files').onchange=e=>{const fs=[...e.target.files];e.target.value='';$('menu').open=false;add(fs.map(f=>async()=>f))};
+$('files').onchange=e=>{const fs=[...e.target.files];e.target.value='';$('menu').open=false;const go9=f=>album?pick61(f):f();go9(()=>add(fs.map(f=>async()=>f)))};
 $('zip').onchange=async e=>{const z=e.target.files[0];e.target.value='';$('menu').open=false;if(!z||busy)return;say('ZIP을 열고 있어요.');
-  try{const a=await unzip(z);a.data?await restore(a):a.length?add(a,true):say('이 ZIP에는 사진이 없어요.')}
+  try{const a=await unzip(z),f=()=>a.data?restore(a):a.length?add(a,true):say('이 ZIP에는 사진이 없어요.');album?await pick61(f):await f()}
   catch(x){say(x.message==='big'?'ZIP이 너무 커요. 기간을 나눠서 만들어 주세요.':'ZIP을 열 수 없어요. 파일이 다 저장됐는지 확인해 주세요.')}};
 const eta=ms=>ms<8000?'':ms<9e4?` 약 ${Math.ceil(ms/1e4)*10}초 남았어요.`:` 약 ${Math.round(ms/6e4)}분 남았어요.`;
 async function add(fs,zip){
@@ -1283,7 +1274,7 @@ const down9={save:async({filename,data})=>{
   if(matchMedia('(pointer:coarse)').matches&&!/zip$/.test(filename)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e?.name==='AbortError')throw{code:'declined'}}
   const a=mk('a',{href:URL.createObjectURL(f),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }};
-const VER='v12311300';
+const VER='v12311400';
 if(window.SOLO)(async()=>{try{const t=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='(v\d+)'/)?.[1];if(v&&v>VER&&!busy&&!location.search.includes(v))location.replace(location.pathname+'?'+v)}catch(e){}})();
 if(window.SOLO){$('keep').textContent=$('keep').dataset.solo;navigator.storage?.persist?.().catch(()=>{})}
 (async()=>{if(guest)return;try{dl=window.SOLO?down9:await window.claude?.use('downloads');if(dl)$('getAll').hidden=$('mixGet').hidden=false;face()}catch(e){}state9({d:!!dl})})();
@@ -1607,50 +1598,46 @@ function take9(o){
   ph=[...o.photos.map(p=>({...p,out:0})),...have.values()];const w=o.words||{};notes=w.notes||{};faces=w.faces||{};look=w.look||{};memo9.clear();
 }
 const wait61=()=>ph.filter(p=>p.buf&&!p.a);
-const alSay=t=>$('alN').textContent=t;
+const alSay=say;
 function alBox(){
-  const w=wait61(),no=w.filter(p=>!p.m).length;$('alZ').hidden=role9!==2;$('alM').hidden=!no;$('alMt').textContent=`날짜가 없는 사진 ${no}장은 몇 월에 넣을까요?`;$('alUp').hidden=!w.length||sending9||!!no;
+  const w=wait61(),no=w.filter(p=>!p.m).length;$('alO').hidden=false;$('alO').lastElementChild.textContent=ls9('alWho')+(role9===2?' (주인)':'')+' · 바꾸기';$('alM').hidden=!no;$('alMt').textContent=`날짜가 없는 사진 ${no}장은 몇 월에 넣을까요?`;$('alUp').hidden=!w.length||sending9||!!no;
 }
-$('alGo').onclick=()=>{$('alW').value=$('alW').value||ls9('alWho');alSay('');alBox();$('al').showModal()};$('alX').onclick=()=>$('al').close();
 $('alMs').append(mk('option',{value:'',textContent:'달 고르기'}),...[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>mk('option',{value:m,textContent:m+'월'})));
 $('alMs').onchange=()=>{const m=+$('alMs').value;if(!m)return;for(const p of wait61())if(!p.m)p.m=m;$('alMs').value='';draw();alBox();send9()};
-const named=()=>{const w=$('alW').value.trim();if(!w){alSay('이름을 먼저 적어 주세요.');$('alW').focus();return false}ls9('alWho',w);return true};
-for(const i of ['alF','alZf'])$(i).onclick=e=>{if(busy||sending9||!named())e.preventDefault()};
 // 고른 사진은 그 자리에서 작게 줄이고(찍은 자리는 지워진다) 바로 올린다
 async function pick61(run){
   const old=structuredClone({notes,faces,look});await run();if(role9!==2)({notes,faces,look}=old);else told9=true;
   for(const p of wait61())delete p.gps;draw();alBox();if(wait61().some(p=>!p.m))alSay('날짜가 없는 사진이 있어요. 달을 골라 주면 올릴게요.');else send9();
 }
-$('alF').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)pick61(()=>add(fs.map(f=>async()=>f)))};
-$('alZf').onchange=async e=>{const z=e.target.files[0];e.target.value='';if(!z)return;alSay('ZIP을 열고 있어요.');try{const a=await unzip(z);await pick61(()=>a.data?restore(a):add(a,true))}catch(x){alSay('ZIP을 열지 못했어요.')}};
 let sending9=false;
 async function small61(p){const u=URL.createObjectURL(new Blob([p.buf],{type:'image/jpeg'})),i=new Image();try{i.src=u;await i.decode();const k=Math.min(1,560/Math.min(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);const b=await new Promise(q=>c.toBlob(q,'image/jpeg',.78));c.width=c.height=0;return b}finally{URL.revokeObjectURL(u)}}
 async function put61b(n,b){for(let k=0;;k++){let q;try{q=await call9('/storage/v1/object/album/'+n,{method:'POST',headers:{'content-type':'image/jpeg','cache-control':'max-age=31536000'},body:b})}catch(e){}
   if(q?.ok)return;const t=q?await q.text().catch(()=>''):'';if(/Duplicate|already exists/i.test(t))return;if(k>2||q&&q.status<500&&q.status!==429)throw Error(t||'put');await wait9(1200*(k+1))}}
 async function send9(){
-  if(sending9||busy||!named())return;const l=wait61().filter(p=>p.m);
+  if(sending9||busy)return;const l=wait61().filter(p=>p.m);
   if(l.length||told9&&role9===2){
-    sending9=true;alBox();const who=$('alW').value.trim(),dupes=new Set();let n=0,bad=0,why='';const t0=Date.now();$('alP').hidden=false;$('alP').value=0;
+    sending9=true;$('files').disabled=$('zip').disabled=true;alBox();const who=ls9('alWho')||'친구',dupes=new Set();let n=0,bad=0,why='';const t0=Date.now();$('prog').hidden=false;$('prog').value=0;
     try{
       if(told9&&role9===2){const {gone,mine,seen,kept,faces2,sig,base9,fr,...w}=notes;await rpc9('album_words_set',{p_pw:pw9,p_w:{notes:w,faces,look}});told9=false}
       for(let a=0;a<l.length;a+=20){
         const g=l.slice(a,a+20),ids=new Map((await rpc9('album_add',{p_pw:pw9,p_me:me9(),p_who:who,p_items:g.map(p=>({k:p.id,d:p.d||null,m:p.m,fav:p.fav||0,ok:p.ok?1:0}))})).map(x=>[x.k,x.id])),done=[];
         await each9(g,4,async p=>{const id=ids.get(p.id);if(!id){dupes.add(p);n++;return}
           try{const s=await small61(p);await put61b(id+'_s.jpg',s);await put61b(id+'.jpg',new Blob([p.buf],{type:'image/jpeg'}));done.push([p,id])}catch(e){bad++;why=String(e?.message||e)}
-          n++;$('alP').value=n/l.length;alSay(`${l.length}장 중 ${n}장 올렸어요.${n>5&&l.length>12?eta((Date.now()-t0)/n*(l.length-n)):''} 화면을 켜 두세요.`)});
+          n++;$('prog').value=n/l.length;alSay(`${l.length}장 중 ${n}장 올렸어요.${n>5&&l.length>12?eta((Date.now()-t0)/n*(l.length-n)):''} 화면을 켜 두세요.`)});
         if(done.length){await rpc9('album_done',{p_pw:pw9,p_me:me9(),p_ids:done.map(x=>x[1])});for(const [p,id] of done){p.a=id;p.who=who;p.mine=true;delete p.buf;if(urls.has(p.id)){URL.revokeObjectURL(urls.get(p.id));urls.delete(p.id)}}}
       }
       if(dupes.size)ph=ph.filter(p=>!dupes.has(p));
       alSay([l.length-bad-dupes.size?`${l.length-bad-dupes.size}장을 앨범에 올렸어요.`:l.length?'':'글을 저장했어요.',dupes.size&&`${dupes.size}장은 이미 있어요.`,bad&&`${bad}장은 못 올렸어요. 다시 올리기를 눌러 주세요.`].filter(Boolean).join(' '));
       if(why)console.warn(why);
     }catch(e){const t=String(e?.message||e);console.warn(t);alSay(/album_full/.test(t)?'앨범이 가득 찼어요.':/album_password/.test(t)?'비밀번호가 바뀌었어요. 새로고침해 주세요.':'끊겼어요. 다시 올리기를 누르면 남은 사진부터 올려요.')}
-    sending9=false;$('alP').hidden=true;
+    sending9=false;$('files').disabled=$('zip').disabled=false;$('prog').hidden=true;
     try{take9(await rpc9('album_open',{p_pw:pw9,p_me:me9()}))}catch(e){}
     draw();
   }
   alBox();
 }
 $('alUp').onclick=send9;
+$('alO').onclick=()=>{if(busy||sending9)return;try{localStorage.removeItem('gw9')}catch(e){}location.reload()};
 // 내가 올린 사진만 뺀다(주인은 모두). 한 번 더 눌러야 빠진다
 async function pull61(p){
   const t=$('del').lastElementChild;if(ask61!==p){ask61=p;t.textContent='정말 빼기';setTimeout(()=>{if(ask61===p){ask61=null;t.textContent='빼기'}},4000);return false}ask61=null;
@@ -1664,18 +1651,19 @@ let seen61=Date.now();if(album)document.addEventListener('visibilitychange',asyn
 async function guest9(){
   const un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),tell=t=>$('gN').textContent=t;let A;
   const tryIt=async w=>{
-    if(album){w=w.normalize('NFC').trim();const o=await rpc9('album_open',{p_pw:w,p_me:me9()});if(!o.role)return false;pw9=w;take9(o);loaded=true;$('gate').remove();draw();$('alGo').hidden=false;return true}
-    A??=await fetch('album.json').then(q=>{if(!q.ok)throw Error('file');return q.json()});
+    if(album){w=w.normalize('NFC').trim();const o=await rpc9('album_open',{p_pw:w,p_me:me9()});if(!o.role)return false;pw9=w;take9(o);loaded=true;$('gate').remove();draw();alBox();return true}
+    A??=await fetch('album.json',{cache:'no-store'}).then(q=>{if(!q.ok)throw Error('file');return q.json()});
     const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(w.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')),'PBKDF2',false,['deriveKey']),
       key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(A.salt),iterations:A.n},k,{name:'AES-GCM',length:256},false,['decrypt']);
-    let raw;try{raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(A.iv)},key,un(A.data))}catch(e){return false}
+    let raw;try{raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(A.iv)},key,un(A.data))}catch(e){A=null;return false}
     const o=JSON.parse(new TextDecoder().decode(raw));ph=o.ph;notes=o.notes;faces=o.faces;look=o.look;loaded=true;$('gate').remove();draw();return true;
   };
   const gate=mk('form',{id:'gate'},mk('label',{textContent:'비밀번호',htmlFor:'gP'}),mk('input',{id:'gP',type:'text',autocomplete:'off',autocapitalize:'none',spellcheck:false}),mk('button',{textContent:'열기'}),mk('p',{id:'gN'}));
+  if(album)gate.children[1].after(mk('label',{textContent:'이름 (올린 사진에 같이 보여요)',htmlFor:'gW'}),mk('input',{id:'gW',type:'text',maxLength:20,autocomplete:'nickname',value:ls9('alWho')}));
   gate.lastChild.setAttribute('role','status');$('months').before(gate);
-  gate.onsubmit=async e=>{e.preventDefault();const w=$('gP').value,b=gate.querySelector('button');if(!w.trim())return;b.disabled=true;tell('여는 중이에요.');
+  gate.onsubmit=async e=>{e.preventDefault();const w=$('gP').value,b=gate.querySelector('button');if(!w.trim())return;if(album){const n=$('gW').value.trim();if(!n){tell('이름도 적어 주세요.');$('gW').focus();return}ls9('alWho',n)}b.disabled=true;tell('여는 중이에요.');
     try{if(await tryIt(w)){try{localStorage.setItem('gw9',w)}catch(e){}return}tell('비밀번호가 맞지 않아요.')}catch(e){tell(album?'앨범이 쉬고 있거나 인터넷이 끊겼어요. 잠시 뒤에 다시 눌러 주세요.':'열지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')}b.disabled=false};
-  let old='';try{old=localStorage.getItem('gw9')||''}catch(e){}if(old)try{await tryIt(old)}catch(e){}
+  let old='';try{old=localStorage.getItem('gw9')||''}catch(e){}if(old&&(!album||ls9('alWho')))try{await tryIt(old)}catch(e){}
 }
 if(guest)guest9();else(async()=>{
   try{db=await open();
